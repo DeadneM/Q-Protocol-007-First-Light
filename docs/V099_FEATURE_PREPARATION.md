@@ -10,9 +10,9 @@ Réussite : bonne arme visible et récupérable devant Bond, sans ajout automati
 
 ## Lâcher une arme
 
-Prévoir une action « Lâcher l'arme équipée », avec commande au menu et raccourci clavier réassignable, sans occuper automatiquement une touche déjà utilisée. Identifier l'instance réellement équipée et sa possession par le joueur courant. Utiliser son transfert natif vers le monde : ne pas supprimer l'objet puis en recréer une copie, afin de préserver son état et d'éviter les doublons. Le getter d'arme équipée et le chemin natif de détachement/lâcher restent à analyser ; les noms de types repérés ne constituent pas un contrat d'appel.
+Prévoir une action « Lâcher l'arme équipée », avec commande au menu et raccourci clavier réassignable, sans occuper automatiquement une touche déjà utilisée. Identifier l'instance réellement équipée et sa possession par le joueur courant. Utiliser son transfert natif vers le monde : ne pas supprimer puis recréer arbitrairement une copie dans le mod. Le moteur peut lui-même remplacer l'entité de personnage par une représentation du monde ; suivre ce transfert sans imposer un identifiant constant. Le getter d'arme équipée et le chemin natif de détachement/lâcher restent à analyser ; les noms de types repérés ne constituent pas un contrat d'appel.
 
-Sans arme équipée, pendant un chargement ou après changement de personnage, la demande est sans effet et affiche une raison lisible. Une pression produit au plus une demande. Réussite : la même arme quitte l'équipement et devient récupérable, sans duplication ; vérifier les munitions et l'état conservés.
+Sans arme équipée, pendant un chargement ou après changement de personnage, la demande est sans effet et affiche une raison lisible. Une pression produit au plus une demande. Réussite : l'arme choisie quitte l'équipement et devient récupérable, sans duplication ; vérifier les munitions et l'état conservés, même si son identifiant natif change.
 
 ## Commandes manette
 
@@ -48,3 +48,9 @@ Le jeu permet déjà de jeter son arme sur un ennemi. Étudier ce chemin en prio
 Pour l'action « lâcher », vérifier si le traitement accepte l'absence de cible, comment il choisit l'objet, la direction et l'impulsion, et s'il exige une animation ou un état de combat. Ne pas simuler une attaque ni choisir automatiquement un ennemi pour satisfaire artificiellement ces conditions. Le dépôt d'une arme nouvellement créée reste un cas distinct.
 
 Le filtre candidat `0x015C46F0` résout un identifiant via `0x012A6320`, vérifie la génération de la référence, puis traverse un composant via `0x01619F70`. Cette chaîne fournit une piste d'identification d'instance à suivre ; elle n'autorise encore aucun nouvel appel. Les labels natifs repérés incluent aussi `ZHumanDropItem` et `ZKntCameraHumanoidGrabAndThrowTargetEntity`, sans contrat d'utilisation validé.
+
+## Essai du lancer normal — 18 novembre
+
+Dans le même processus et pour le même joueur, l'inventaire passe de sept à six objets : une seule identité d'arme disparaît, sans ajout. Le mainteneur confirme l'arme visible au sol après impact. L'ancienne référence FirearmCharacter conserve d'abord son ID, puis celui-ci devient zéro et sa génération expire. Cela soutient une conversion vers une représentation du monde ; l'identité et la filiation de cette représentation restent à établir.
+
+La file candidate RequestThrowItem à +0x870 est restée vide dans les échantillons. Ce relevé ne prouve donc pas que le lancer normal passe par cette file, et un événement consommé entre deux lectures peut avoir été manqué. Le getter candidat d'arme équipée n'a pas produit de valeur : il ne doit pas être utilisé pour un appel expérimental. Un unique ramassage de l'arme au sol est demandé pour comparer son retour dans l'inventaire, sans nouvelle création par le mod. Captures privées, aucune écriture ni commande injectée.
