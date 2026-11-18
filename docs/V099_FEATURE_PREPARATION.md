@@ -16,7 +16,9 @@ Sans arme équipée, pendant un chargement ou après changement de personnage, l
 
 ## Commandes manette
 
-Intégrer les affectations à l'onglet Controls existant. Prévoir une activation explicite, des affectations réassignables et une entrée pour le dépôt et le lâcher, ainsi que les actions existantes. Conserver les raccourcis clavier et les valeurs personnelles de l'INI. Le choix boutons simples/combinaisons est demandé au mainteneur et reste ouvert.
+Intégrer les affectations à l'onglet Controls existant. Prévoir une activation explicite, des affectations réassignables et une entrée pour le dépôt et le lâcher, ainsi que les actions existantes. Conserver les raccourcis clavier et les valeurs personnelles de l'INI. Décision du mainteneur : proposer les deux modes au choix pour chaque action, bouton simple ou combinaison avec bouton modificateur maintenu. Sauvegarder le mode et les boutons choisis dans les nouvelles clés optionnelles de l'INI.
+
+Signaler les affectations identiques ou qui se recouvrent. Lorsqu'une combinaison est reconnue, elle a priorité sur l'affectation simple correspondante dans le mod : une pression ne doit pas lancer les deux actions. Cela ne constitue pas encore une interception des commandes normales du jeu ; toute éventuelle consommation d'entrée doit être étudiée séparément et ne peut être annoncée comme fonctionnelle avant validation.
 
 Une combinaison doit être déclenchée une seule fois par pression, puis réarmée après relâchement. La connexion/reconnexion, l'ouverture du menu ou un bouton déjà maintenu ne doivent déclencher aucune action différée. Respecter le même état joueur et les mêmes limites de demandes que le clavier. Le lecteur de manette et sa compatibilité avec le périphérique utilisé restent à vérifier ; aucune prise en charge universelle n'est annoncée.
 
