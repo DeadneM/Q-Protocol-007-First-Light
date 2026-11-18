@@ -73,3 +73,5 @@ Base validée pour les prochains travaux : v0.9.8/main. Ces évolutions restent 
 - [ ] Faire apparaître les armes devant Bond, au sol.
 - [ ] Ajouter une touche pour lâcher une arme.
 - [ ] Ajouter les keybinds manette.
+
+Préparation commune sur la branche expérimentale : [contrats fonctionnels et critères de réussite](V099_FEATURE_PREPARATION.md). Les trois fonctions restent à implémenter ; aucune build n'est encore demandée à ce stade de préparation.
