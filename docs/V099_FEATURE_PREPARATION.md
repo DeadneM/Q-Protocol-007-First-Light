@@ -30,3 +30,11 @@ Une combinaison doit être déclenchée une seule fois par pression, puis réarm
 4. Construire uniquement lorsque ces chemins sont concrets et contrôlables ; distinguer tests de logique/ABI et validation réelle en histoire/Tac Sim. Isoler les essais de dépôt, lâcher et manette pour pouvoir attribuer une régression.
 
 État : contrats fonctionnels préparés, implémentation et preuves natives encore à faire. Aucun fichier du jeu, INI personnel ou code de main modifié.
+
+## Première analyse des actions natives
+
+Sur l'EXE sauvegardé pris en charge, le RTTI permet de retrouver les tables candidates de `ZCLGetFirearmFromHumanoidEntity`, `ZCLGetPlayerEquippedFirearmDefinitionProperties` et `ZCLRequestThrowItem`. La présence de ces classes ne prouve pas encore quelle méthode restitue l'instance équipée ni qu'un appel peut être effectué directement.
+
+La méthode candidate `0x015E9920` de RequestThrowItem inscrit une référence d'entité dans une file native (propriétaire lu à `0x06454ED0`, vecteur +`0x870`, compteur +`0x890`, verrou +`0x1D60`). Elle ne présente pas le format objet/position de l'événement `0x19D` du spawner. Il faut donc séparer la demande de lancer d'un objet déjà équipé et la finalisation physique d'une création. Ne pas réutiliser l'une comme substitut de l'autre.
+
+Les listes de méthodes candidates issues d'une fenêtre de table virtuelle peuvent inclure des tables voisines ; leur appartenance et leur signature doivent être confirmées avant utilisation. Désassemblage et index de recherche conservés dans le dossier d'analyse privé. Prochaine analyse : consommateur de la file RequestThrowItem et getter d'instance équipée ; aucun nouveau relevé manuel demandé pour l'instant.
