@@ -1,0 +1,24 @@
+{
+  "status": "OFFLINE_ANALYSIS_NOT_CALLABLE_CONTRACT",
+  "exeSha256": "f92c0e8600aa3b692a437f2c0795068f509db1a73a4794b619e6d60bd5d35c43",
+  "type": "Gameplay::PrimitiveTasks::ZHumanDropItem",
+  "vtableRva": "0x02F721E0",
+  "submitRva": "0x02439780",
+  "pollRva": "0x024397F0",
+  "ownerGlobalRva": "0x6453d40",
+  "requestContainerOffset": "0x8C0",
+  "statusTableOffset": "0x900",
+  "insertHelperRva": "0x014F06F0",
+  "requestDwords": [
+    "literal 0",
+    "task+0x08",
+    "task+0x0C",
+    "task+0x18",
+    "global 0x6703448"
+  ],
+  "submittedHandleTaskOffset": "0x1C",
+  "limits": [
+    "Field semantics and request consumer not established.",
+    "Do not invoke this primitive or treat task status as actual recoverable weapon receipt."
+  ]
+}
