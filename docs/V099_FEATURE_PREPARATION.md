@@ -10,6 +10,8 @@ Clavier, menu et manette doivent uniquement produire une demande sémantique com
 
 Le mod dispose déjà du producteur de pickup natif (événement 0xF3, entrée propriétaire +0x10A68, contexte +0x109C8, mode 2), avec contrôles d'identité et d'attachement. Ce producteur n'est pas à modifier pour forcer un échange : suivre d'abord son consommateur et le traitement sortant de l'ancienne arme, en conservant le don instantané validé. Le comportement d'échange récupérable est confirmé par le mainteneur ; le contrat du sous-chemin de dépôt n'est pas encore établi dans le code.
 
+Le suivi des références exactes au contexte de pickup mène notamment à `0x0195F210`. Cette routine compare des tailles de vecteurs et republie l'événement 0xF3 via `0x012A8A10` : elle n'est pas le consommateur d'échange. La routine `0x012A8A10` elle-même ne transfère pas l'arme ; sous verrou interne, elle inscrit le contexte dans la table propriétaire +0x238C0, indexée par numéro d'événement, et met à jour des compteurs/une borne d'événements en attente. Il faut donc suivre le drainage de cette table avant d'attribuer un traitement de dépôt à ces adresses. Désassemblages ciblés conservés dans l'analyse privée ; aucun nouveau code d'action n'est branché sur ces simples notifications.
+
 Base : v0.9.8 validée. Branche `experiment/v0.9.9-ground-weapons`. Aucun numéro de release ni build nouvelle n'est encore livré. Les choix ci-dessous sont le contrat de préparation, pas des fonctions déjà implémentées.
 
 ## Armes devant Bond
