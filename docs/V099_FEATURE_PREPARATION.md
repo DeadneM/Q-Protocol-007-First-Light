@@ -1,5 +1,15 @@
 # Préparation des trois évolutions
 
+## Décision du 20 novembre — action native, jamais simulation de F
+
+Le mainteneur confirme que l'échange avec une arme au sol laisse l'ancienne arme au sol et récupérable. La touche normale est F ; cette information identifie l'interaction à étudier, elle ne définit pas l'implémentation. Instruction explicite : raccorder le mod à l'action du jeu et ne pas recopier l'appui sur une touche.
+
+Priorité d'analyse : suivre le transfert sortant de l'échange/ramassage et isoler ses préconditions. Ne pas déclencher un ramassage arbitraire ou créer une arme factice pour provoquer indirectement un lâcher. Ne pas présumer que l'action d'échange complète fonctionne sans objet entrant ; établir le sous-chemin de dépôt de l'arme actuelle.
+
+Clavier, menu et manette doivent uniquement produire une demande sémantique commune « déposer » ou « lâcher ». Le traitement natif corrélé au joueur reste indépendant des boutons choisis. Aucune utilisation de SendInput, de touche F synthétique ou de liaison à la touche d'interaction du jeu pour réaliser ces actions.
+
+Le mod dispose déjà du producteur de pickup natif (événement 0xF3, entrée propriétaire +0x10A68, contexte +0x109C8, mode 2), avec contrôles d'identité et d'attachement. Ce producteur n'est pas à modifier pour forcer un échange : suivre d'abord son consommateur et le traitement sortant de l'ancienne arme, en conservant le don instantané validé. Le comportement d'échange récupérable est confirmé par le mainteneur ; le contrat du sous-chemin de dépôt n'est pas encore établi dans le code.
+
 Base : v0.9.8 validée. Branche `experiment/v0.9.9-ground-weapons`. Aucun numéro de release ni build nouvelle n'est encore livré. Les choix ci-dessous sont le contrat de préparation, pas des fonctions déjà implémentées.
 
 ## Armes devant Bond
