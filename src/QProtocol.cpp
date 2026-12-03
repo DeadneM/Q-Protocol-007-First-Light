@@ -2090,28 +2090,29 @@ DWORD WINAPI WorkerThread(LPVOID) {
 
         const bool overlayVisible =
             OverlayIsVisible();
+        const unsigned controllerRequests=OverlayConsumeControllerRequests();
 
         // Always advance edge state, even while the overlay is open.
         // This prevents held keys from leaking into gameplay when the menu closes.
         const bool f1Pressed =
             KeyPressedEdge(
                 VK_F1,
-                keyPrevious[1]);
+                keyPrevious[1]) || ((controllerRequests & (1u<<6))!=0);
 
         const bool f2Pressed =
             KeyPressedEdge(
                 VK_F2,
-                keyPrevious[2]);
+                keyPrevious[2]) || ((controllerRequests & (1u<<2))!=0);
 
         const bool f3Pressed =
             KeyPressedEdge(
                 VK_F3,
-                keyPrevious[3]);
+                keyPrevious[3]) || ((controllerRequests & (1u<<3))!=0);
 
         const bool f4Pressed =
             KeyPressedEdge(
                 VK_F4,
-                keyPrevious[4]);
+                keyPrevious[4]) || ((controllerRequests & (1u<<4))!=0);
 
         if (!overlayVisible &&
             !overlayTogglePressed &&
@@ -2184,7 +2185,7 @@ DWORD WINAPI WorkerThread(LPVOID) {
             const bool pressed =
                 KeyPressedEdge(
                     vk,
-                    keyPrevious[5 + i]);
+                    keyPrevious[5 + i]) || ((controllerRequests & (1u<<(7+i)))!=0);
 
             if (overlayVisible ||
                 overlayTogglePressed ||

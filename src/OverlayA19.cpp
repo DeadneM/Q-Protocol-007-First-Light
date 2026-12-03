@@ -10,6 +10,7 @@
 
 #include "MinHook.h"
 #include "imgui.h"
+#include "ExperimentalControls.h"
 #include "backends/imgui_impl_dx12.h"
 #include "backends/imgui_impl_win32.h"
 
@@ -2109,6 +2110,47 @@ void DrawWeaponsTab() {
         "Not Working weapons stay hidden");
 }
 
+void DrawExperimentalTab() {
+    using namespace experimental;
+    ImGui::TextWrapped("INTEGRATION TEST: controller bindings are connected to existing mod actions. Ground placement and weapon drop native handlers are NOT connected yet.");
+    ImGui::TextWrapped("Ground/drop buttons below test request routing only; they do not create or drop an item.");
+    if(ImGui::Button("Test ground request"))pending.fetch_or(1u<<Ground);
+    ImGui::SameLine();
+    if(ImGui::Button("Test drop request"))pending.fetch_or(1u<<Drop);
+    const int message=result.load();
+    if(message==1)ImGui::TextWrapped("Ground request received; native placement unavailable in this build.");
+    if(message==2)ImGui::TextWrapped("Drop request received; native transfer unavailable in this build.");
+    if(message==3)ImGui::TextWrapped("Request ignored: player not ready.");
+    if(message==4)ImGui::TextUnformatted("Controller settings saved.");
+    if(message==5)ImGui::TextUnformatted("Controller settings could not be saved.");
+    ImGui::Separator();
+    ImGui::TextUnformatted(connected.load()?"XInput controller connected":"No XInput controller detected");
+    ImGui::TextWrapped("Game controls are not intercepted. A mapped button may still activate its normal game action.");
+    std::lock_guard<std::mutex> lock(settingsMutex);
+    bool changed=ImGui::Checkbox("Enable controller bindings",&enabled);
+    changed=ImGui::SliderInt("Controller index",&controller,0,3)||changed;
+    for(unsigned i=0;i<ActionCount;++i){
+        ImGui::PushID(static_cast<int>(i));ImGui::Separator();ImGui::TextUnformatted(names[i]);
+        changed=ImGui::Checkbox("Combination",&bindings[i].chord)||changed;
+        auto choose=[&](const char* label,std::uint32_t& value){
+            int selected=0;
+            for(int n=0;n<17;++n)if(buttonMasks[n]==value)selected=n;
+            if(ImGui::Combo(label,&selected,buttonNames,17)){value=buttonMasks[selected];return true;}
+            return false;
+        };
+        changed=choose("Action button",bindings[i].button)||changed;
+        if(bindings[i].chord)changed=choose("Hold modifier",bindings[i].modifier)||changed;
+        if(bindings[i].chord && bindings[i].button && bindings[i].button==bindings[i].modifier)
+            ImGui::TextUnformatted("Choose different action and modifier buttons.");
+        for(unsigned j=0;j<i;++j)if(bindings[i].button && bindings[i].button==bindings[j].button &&
+            bindings[i].chord==bindings[j].chord && (!bindings[i].chord || bindings[i].modifier==bindings[j].modifier))
+                ImGui::TextUnformatted("Duplicate assignment: neither action will run.");
+        ImGui::PopID();
+    }
+    if(changed)++revision;
+    if(ImGui::Button("Save controller settings"))result.store(Save()?4:5);
+}
+
 void DrawHotkeysTab() {
     ImGui::TextUnformatted(
         "Overlay");
@@ -2771,6 +2813,10 @@ void DrawOverlayWindow() {
             ImGui::TextWrapped("Keep your familiar F1-F12 actions and choose the menu toggle key.");
             ImGui::Spacing();
             DrawHotkeysTab();
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("Experimental")) {
+            DrawExperimentalTab();
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Updates")) {
@@ -5021,6 +5067,7 @@ bool OverlayInitialize(
     const std::wstring& iniPath) {
 
     g_iniPath = iniPath;
+    experimental::Load(iniPath);
 
     g_requestedVisible.store(
         false,
@@ -5112,6 +5159,17 @@ bool OverlayInitialize(
 }
 
 bool OverlayPump(bool playerReady) {
+    experimental::Poll(playerReady,g_requestedVisible.load(std::memory_order_acquire));
+    if(experimental::Take(experimental::Ground)){
+        experimental::result.store(playerReady?1:3);
+        Log("Experimental ground request: %s",playerReady?"native placement unavailable; no game action":"player not ready");
+    }
+    if(experimental::Take(experimental::Drop)){
+        experimental::result.store(playerReady?2:3);
+        Log("Experimental drop request: %s",playerReady?"native transfer unavailable; no game action":"player not ready");
+    }
+    const bool controllerToggle=experimental::Take(experimental::Menu);
+
 
     g_playerReady.store(
         playerReady,
@@ -5135,8 +5193,7 @@ bool OverlayPump(bool playerReady) {
 
     if (!g_captureOverlayToggleKey.load(
             std::memory_order_acquire) &&
-        toggleDown &&
-        !toggleWasDown) {
+        (controllerToggle || (toggleDown && !toggleWasDown))) {
 
         const bool next =
             !g_requestedVisible.load(
@@ -5407,3 +5464,10 @@ void OverlayShutdown() {
 }
 
 } // namespace qp
+
+namespace qp {
+unsigned OverlayConsumeControllerRequests(){
+    constexpr unsigned mask=((1u<<experimental::ActionCount)-1u)&~((1u<<experimental::Ground)|(1u<<experimental::Drop)|(1u<<experimental::Menu));
+    return experimental::pending.fetch_and(~mask)&mask;
+}
+}
