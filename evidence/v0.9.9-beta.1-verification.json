@@ -1,0 +1,37 @@
+{
+  "build": 44,
+  "status": "experimental; not game-validated",
+  "files": {
+    "dxgi.dll": {
+      "size": 138240,
+      "sha256": "01c9aa578da51bc7ed9bbed040ea4af314d8c412e216fdd78c21dfc9c5a427e7"
+    },
+    "QProtocol.asi": {
+      "size": 1128960,
+      "sha256": "352cb01c6a29a0e4891e92cb489082f6747d2f74fb7f797f9ca9ab86d2c4558c"
+    }
+  },
+  "package": "Q-Protocol_v0.9.9-beta.1.zip",
+  "size": 639265,
+  "sha256": "6f3fd59c33bf5f6dbcd06442f8d6a923d7c656bcb01f176851fe7ed25bdcaf42",
+  "source": "5e6e10762d464820cc4fc4e75bd2a93646c3d6f7",
+  "branch": "experiment/v0.9.9-ground-weapons",
+  "base": "6e795d12a2ca4183dca5a69d49cebd2a9bc0954f",
+  "build_run": 47134756112,
+  "publish_run": 47135234621,
+  "tag": "v0.9.9-beta.1",
+  "prerelease": true,
+  "game_validated": false,
+  "installed": false,
+  "ground_native_implemented": false,
+  "drop_native_implemented": false,
+  "controller_implemented": true,
+  "updater": {
+    "compatible_saved_exe": "f92c0e8600aa3b692a437f2c0795068f509db1a73a4794b619e6d60bd5d35c43",
+    "discovery": true,
+    "public_download_verified": true,
+    "current_build_not_reoffered": true,
+    "stable_excludes_beta": true,
+    "current_game_installation_verified": false
+  }
+}
