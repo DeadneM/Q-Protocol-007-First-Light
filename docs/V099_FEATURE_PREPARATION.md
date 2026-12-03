@@ -1,3 +1,5 @@
+> Mise à jour du 3 décembre : candidat d’intégration v0.9.9-beta.1 en cours de construction ; voir [périmètre exact](V099_INTEGRATION_TEST.md). Les constats datés ci-dessous restent historiques. Dépôt/lâcher natifs toujours incomplets.
+
 # Préparation des trois évolutions
 
 ## Décision du 20 novembre — action native, jamais simulation de F
