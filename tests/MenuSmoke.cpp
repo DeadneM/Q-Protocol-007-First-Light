@@ -35,10 +35,21 @@ int main() {
         }
         // Also construct the real Updates tab without starting its worker.
         ImGui::NewFrame();ImGui::Begin("Updates test");qp::DrawUpdatesTab();ImGui::End();ImGui::Render();
+        ImGui::NewFrame();ImGui::Begin("Experimental test");qp::DrawExperimentalTab();ImGui::End();ImGui::Render();
         ImGui::DestroyContext();
     }
     if(read()!=personal) return 6;
+    qp::experimental::Load(ini.wstring());
+    if(qp::experimental::enabled) return 8;
+    {std::lock_guard<std::mutex> lock(qp::experimental::settingsMutex);
+     qp::experimental::enabled=true;
+     qp::experimental::bindings[qp::experimental::Loadout]={0x1000,0x100,true};
+     if(!qp::experimental::Save()) return 9;}
+    qp::experimental::Load(ini.wstring());
+    const auto binding=qp::experimental::bindings[qp::experimental::Loadout];
+    if(!qp::experimental::enabled || binding.button!=0x1000 || binding.modifier!=0x100 || !binding.chord) return 10;
+    if(read().find("personal settings retained")==std::string::npos) return 11;
     fs::remove_all(dir);
-    printf("Menu/bootstrap smoke PASS: 3 viewport sizes, real Updates tab, default INI creation and byte-preserving reuse. No game or network.\n");
+    printf("Menu/bootstrap smoke PASS: 3 viewport sizes, real Updates/Experimental tabs, default INI creation, byte-preserving reuse and controller settings roundtrip. No game or network.\n");
     return 0;
 }

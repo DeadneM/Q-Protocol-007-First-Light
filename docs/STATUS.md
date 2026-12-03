@@ -1,3 +1,7 @@
+## 2026-12-03 — Experimental integration candidate
+
+Accepted runtime base remains v0.9.8. v0.9.9-beta.1 introduces controller routing; ground/drop native actions remain incomplete. See V099_INTEGRATION_TEST.md for exact implemented scope and manual tests. No installation or stable promotion.
+
 ## 2026-11-03 - A33 rejected; A34 shared playable-player core
 
 Rebuild from accepted v0.9.7. Native character availability, not loadout presence,

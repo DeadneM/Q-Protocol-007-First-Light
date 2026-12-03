@@ -1,3 +1,7 @@
+## 2026-12-03 — Experimental integration
+
+Added controller semantic routing, per-action simple/chord settings and safe input-edge tests. Ground/drop request controls intentionally report unavailable native handlers; no game action is claimed. Native scope checked against accepted v0.9.8. See V099_INTEGRATION_TEST.md.
+
 > [!NOTE]
 > **Historical notebook only.** The active architecture was reset in October 2026.  
 > Read `/PROJECT_STATE.md` and `/docs/STATUS.md` before using anything in this file.  

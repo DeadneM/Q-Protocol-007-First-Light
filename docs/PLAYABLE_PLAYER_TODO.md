@@ -1,3 +1,9 @@
+## 2026-12-03 — Integration progress, not native completion
+
+- Controller binding/routing code implemented; game validation pending.
+- Ground/drop request UI implemented as explicit unavailable-native diagnostics. Actual recoverable ground placement and native equipped-weapon transfer remain TODO.
+- Preserve v0.9.8 native grants/AUTO/GPU/updater and personal INI. See V099_INTEGRATION_TEST.md.
+
 # TODO cumulatif — reprise du cœur joueur
 
 - [x] Conserver v0.9.7/main comme base acceptée ; classer A33 REJETÉE.

@@ -1,3 +1,7 @@
+## 2026-12-03 — v0.9.9-beta.1 integration candidate
+
+Controller semantic routing and optional persistent simple/chord bindings implemented from accepted v0.9.8. Ground/drop controls are explicit diagnostic requests only: native handlers remain unavailable. This is partial implementation, not ground/drop gameplay. No stable promotion or local installation. See [integration contract](docs/V099_INTEGRATION_TEST.md). Full build/check status must be read from its actual GitHub run.
+
 # Q Protocol — Project State
 
 ## 2026-11-06 — v0.9.8 stable published on main
