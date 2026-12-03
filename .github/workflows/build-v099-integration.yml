@@ -287,7 +287,6 @@ jobs:
         run: |
           $protected = @(
             "src/GameplayHook.asm",
-            "src/Overlay.h",
             "config/QProtocol.ini"
           )
 
