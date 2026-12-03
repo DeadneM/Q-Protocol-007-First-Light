@@ -1,6 +1,6 @@
 ## 2026-12-03 — v0.9.9-beta.1 integration candidate
 
-Controller semantic routing and optional persistent simple/chord bindings implemented from accepted v0.9.8. Ground/drop controls are explicit diagnostic requests only: native handlers remain unavailable. This is partial implementation, not ground/drop gameplay. No stable promotion or local installation. See [integration contract](docs/V099_INTEGRATION_TEST.md). Full build/check status must be read from its actual GitHub run.
+Controller semantic routing and optional persistent simple/chord bindings implemented from accepted v0.9.8. Ground/drop controls are explicit diagnostic requests only: native handlers remain unavailable. This is partial implementation, not ground/drop gameplay. No stable promotion or local installation. See [integration contract](docs/V099_INTEGRATION_TEST.md). Full CI 47134756112 succeeded; frozen source 5e6e107, publication 47135234621. Public ZIP and actual updater discovery/download/hash/channel checks passed against the saved supported EXE. Current game installation is not verified. See evidence/v0.9.9-beta.1-verification.json.
 
 # Q Protocol — Project State
 
