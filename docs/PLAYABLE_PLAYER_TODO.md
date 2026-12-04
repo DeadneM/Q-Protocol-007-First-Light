@@ -1,3 +1,9 @@
+## 2026-12-04 — native test candidates
+
+- Implemented G1/G2 world placement candidates and D1/D2 native drop candidates, explicitly armed, no automatic retry.
+- Still TODO: live recovery/ammunition/lifetime validation, ground raycast and obstruction handling, story/Tac Sim regression comparison. D2 prior unequip remains an open contract.
+- See V099_NATIVE_WEAPON_LAB.md and evidence/nov2026/v099-world-lab-contract.json.
+
 ## 2026-12-03 — Integration progress, not native completion
 
 - Controller binding/routing code implemented; game validation pending.

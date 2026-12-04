@@ -1,3 +1,7 @@
+## 2026-12-04 — native weapon lab beta.2 in construction
+
+The maintainer requests concrete alternative spawn/drop trials. G1/G2 create an owned candidate and publish world placement; D1 requests world transfer of the equipped instance; D2 submits an isolated HumanDrop request with an explicit missing-unequip caveat. Equipped lookup now uses character+200 for inventory+E0 and separately checks runtime-player membership. Native calls are gated, one-shot and isolated from accepted grants/AUTO. See [method contract](docs/V099_NATIVE_WEAPON_LAB.md). No gameplay validation or installation.
+
 ## 2026-12-03 — v0.9.9-beta.1 integration candidate
 
 Controller semantic routing and optional persistent simple/chord bindings implemented from accepted v0.9.8. Ground/drop controls are explicit diagnostic requests only: native handlers remain unavailable. This is partial implementation, not ground/drop gameplay. No stable promotion or local installation. See [integration contract](docs/V099_INTEGRATION_TEST.md). Full CI 47134756112 succeeded; frozen source 5e6e107, publication 47135234621. Public ZIP and actual updater discovery/download/hash/channel checks passed against the saved supported EXE. Current game installation is not verified. See evidence/v0.9.9-beta.1-verification.json.

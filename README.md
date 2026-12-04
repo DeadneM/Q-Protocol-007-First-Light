@@ -8,7 +8,7 @@
 
 # Q Protocol — 007 First Light
 
-Experimental branch: [v0.9.9-beta.1 integration scope](docs/V099_INTEGRATION_TEST.md). Controller routing is implemented; ground/drop native handlers remain unavailable. Stable validated base: v0.9.8.
+Experimental branch: [v0.9.9-beta.2 native weapon lab](docs/V099_NATIVE_WEAPON_LAB.md). Concrete G1/G2 spawn and D1/D2 drop experiments, with optional controller bindings; gameplay validation pending. Stable validated base: v0.9.8.
 
 Q Protocol is an unofficial PC gameplay patch for **007 First Light** built around a small set of game-native actions and a configurable in-game overlay.
 

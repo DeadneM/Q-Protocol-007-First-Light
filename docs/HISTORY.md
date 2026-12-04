@@ -1,3 +1,7 @@
+## 2026-12-04 — native weapon lab
+
+Found the concrete world-event reader/consumer and corrected the equipped-lookup ID domain. Added isolated G1/G2 creation and D1/D2 drop requests, exact additional preimages, separate ownership ledger and CPU tests. These are native experiments, not user-validated gameplay. See V099_NATIVE_WEAPON_LAB.md.
+
 ## 2026-12-03 — Experimental integration
 
 Added controller semantic routing, per-action simple/chord settings and safe input-edge tests. Ground/drop request controls intentionally report unavailable native handlers; no game action is claimed. Native scope checked against accepted v0.9.8. See V099_INTEGRATION_TEST.md.

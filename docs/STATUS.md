@@ -1,3 +1,7 @@
+## 2026-12-04 — native weapon lab beta.2
+
+Experimental G1/G2 spawn and D1/D2 drop implementations are in CI. Stable v0.9.8 remains the accepted base. Explicit arming and one-shot native requests only; no install or gameplay result claimed. See V099_NATIVE_WEAPON_LAB.md.
+
 ## 2026-12-03 — Experimental integration candidate
 
 Accepted runtime base remains v0.9.8. v0.9.9-beta.1 introduces controller routing; ground/drop native actions remain incomplete. See V099_INTEGRATION_TEST.md for exact implemented scope and manual tests. No installation or stable promotion.
