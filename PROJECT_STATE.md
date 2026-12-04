@@ -1,6 +1,6 @@
-## 2026-12-04 — native weapon lab beta.2 in construction
+## 2026-12-04 — native weapon lab beta.2 published for testing
 
-The maintainer requests concrete alternative spawn/drop trials. G1/G2 create an owned candidate and publish world placement; D1 requests world transfer of the equipped instance; D2 submits an isolated HumanDrop request with an explicit missing-unequip caveat. Equipped lookup now uses character+200 for inventory+E0 and separately checks runtime-player membership. Native calls are gated, one-shot and isolated from accepted grants/AUTO. See [method contract](docs/V099_NATIVE_WEAPON_LAB.md). No gameplay validation or installation.
+The maintainer requests concrete alternative spawn/drop trials. G1/G2 create an owned candidate and publish world placement; D1 requests world transfer of the equipped instance; D2 submits an isolated HumanDrop request with an explicit missing-unequip caveat. Equipped lookup now uses character+200 for inventory+E0 and separately checks runtime-player membership. Native calls are gated, one-shot and isolated from accepted grants/AUTO. See [method contract](docs/V099_NATIVE_WEAPON_LAB.md). Build 47422919066 and prerelease publication 47423324184 succeeded, source c6f4fc7. Public two-binary ZIP, tag, actual updater discovery/download/extraction/channel behavior checked against the saved supported EXE. No gameplay validation or installation. See evidence/v0.9.9-beta.2-verification.json.
 
 ## 2026-12-03 — v0.9.9-beta.1 integration candidate
 

@@ -1,6 +1,6 @@
 ## 2026-12-04 — native weapon lab beta.2
 
-Experimental G1/G2 spawn and D1/D2 drop implementations are in CI. Stable v0.9.8 remains the accepted base. Explicit arming and one-shot native requests only; no install or gameplay result claimed. See V099_NATIVE_WEAPON_LAB.md.
+Experimental G1/G2 spawn and D1/D2 drop implementations built and published: v0.9.9-beta.2, full CI 47422919066, publication 47423324184, both successful. Public package and actual beta updater verified against the saved supported EXE. Stable v0.9.8 remains the accepted base. Explicit arming and one-shot native requests only; no install or gameplay result claimed. See V099_NATIVE_WEAPON_LAB.md.
 
 ## 2026-12-03 — Experimental integration candidate
 
