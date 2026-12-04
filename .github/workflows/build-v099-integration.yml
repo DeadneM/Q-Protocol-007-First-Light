@@ -1,4 +1,4 @@
-name: Q Protocol v0.9.9 integration TEST
+name: Q Protocol v0.9.9 native weapon lab TEST
 on:
   push:
     branches: [experiment/v0.9.9-ground-weapons]
@@ -10,8 +10,8 @@ jobs:
   build:
     runs-on: windows-latest
     env:
-      QP_BUILD: '44'
-      QP_ARTIFACT: Q-Protocol_v0.9.9-beta.1
+      QP_BUILD: '45'
+      QP_ARTIFACT: Q-Protocol_v0.9.9-beta.2
 
     steps:
       - name: Check out repository
@@ -300,7 +300,7 @@ jobs:
       - name: Verify native resolver scope and fail-closed conditions
         shell: pwsh
         run: |
-          python tools/verify_v099_integration.py
+          python tools/verify_v099_worldlab.py
           if ($LASTEXITCODE -ne 0) { throw "Scope audit failed" }
 
       - name: Test native player read contract and shared playable session
@@ -316,7 +316,7 @@ jobs:
           if errorlevel 1 exit /b 1
 
       - name: Test owned native creation and inventory read contracts
-        if: env.QP_BUILD == '44'
+        if: env.QP_BUILD == '45'
         shell: cmd
         run: |
           cl /nologo /std:c++20 /O2 /EHsc /W4 /WX /MT tests\NativeInventoryTests.cpp /Fe:dist\NativeInventoryTests.exe
@@ -325,7 +325,7 @@ jobs:
           if errorlevel 1 exit /b 1
 
       - name: Check owned AUTO completion and actual x64 routing
-        if: env.QP_BUILD == '44'
+        if: env.QP_BUILD == '45'
         shell: cmd
         run: |
           cl /nologo /std:c++20 /O2 /EHsc /W4 /WX /MT tests\OwnedAutoSpawnTests.cpp /Fe:dist\OwnedAutoSpawnTests.exe
@@ -347,6 +347,14 @@ jobs:
           cl /nologo /std:c++20 /O2 /EHsc /W4 /WX /MT tests\ControllerBindingsTests.cpp /Fe:dist\ControllerBindingsTests.exe
           if errorlevel 1 exit /b 1
           dist\ControllerBindingsTests.exe
+          if errorlevel 1 exit /b 1
+
+      - name: Test world lab read and placement contracts
+        shell: cmd
+        run: |
+          cl /nologo /std:c++20 /O2 /EHsc /W4 /WX /MT tests\WorldLabTests.cpp /Fe:dist\WorldLabTests.exe
+          if errorlevel 1 exit /b 1
+          dist\WorldLabTests.exe
           if errorlevel 1 exit /b 1
 
       - name: Build embedded updater and run transaction tests
@@ -557,7 +565,7 @@ jobs:
       - name: Package candidate binaries
         shell: pwsh
         run: |
-          python tools/package_a35.py 44 Q-Protocol_v0.9.9-beta.1
+          python tools/package_a35.py 45 Q-Protocol_v0.9.9-beta.2
           if ($LASTEXITCODE -ne 0) { throw "Package verification failed" }
 
       - name: Upload candidate
@@ -566,6 +574,6 @@ jobs:
           name: ${{ env.QP_ARTIFACT }}
           path: |
             dist/${{ env.QP_ARTIFACT }}.zip
-            dist/A44-package-checks.json
+            dist/A45-package-checks.json
           if-no-files-found: error
 

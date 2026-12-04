@@ -11,6 +11,7 @@
 #include "MinHook.h"
 #include "imgui.h"
 #include "ExperimentalControls.h"
+#include "WorldLab.h"
 #include "backends/imgui_impl_dx12.h"
 #include "backends/imgui_impl_win32.h"
 
@@ -2112,15 +2113,25 @@ void DrawWeaponsTab() {
 
 void DrawExperimentalTab() {
     using namespace experimental;
-    ImGui::TextWrapped("INTEGRATION TEST: controller bindings are connected to existing mod actions. Ground placement and weapon drop native handlers are NOT connected yet.");
-    ImGui::TextWrapped("Ground/drop buttons below test request routing only; they do not create or drop an item.");
-    if(ImGui::Button("Test ground request"))pending.fetch_or(1u<<Ground);
-    ImGui::SameLine();
-    if(ImGui::Button("Test drop request"))pending.fetch_or(1u<<Drop);
+    ImGui::TextWrapped("NATIVE WEAPON LAB - TEST ONLY. One request per click. No automatic retry. Close this menu to observe the result; published is not proof of a recoverable weapon.");
+    {
+        std::lock_guard<std::mutex> lock(worldlab::mutex);
+        ImGui::Checkbox("Arm native experiments (this session)",&worldlab::armed);
+        const char* groundMethods[]={"G1: native completion + world event","G2: owned ordinary completion + world event"};
+        const char* dropMethods[]={"D1: world transfer event","D2: HumanDrop request (may require unequip)"};
+        ImGui::Combo("Ground method",&worldlab::groundMethod,groundMethods,2);
+        ImGui::Combo("Drop method",&worldlab::dropMethod,dropMethods,2);
+        ImGui::SliderFloat("Forward distance",&worldlab::distance,0.5f,3.f,"%.2f m");
+        ImGui::SliderFloat("Height above Bond origin",&worldlab::lift,0.1f,0.8f,"%.2f m");
+        ImGui::TextWrapped("No floor raycast. Do not test near walls, stairs or ledges. D2 is a separate native request; its player behavior is not established.");
+        ImGui::Text("Ground RID: %016llX (0 = configured AUTO Q-Pistol)",static_cast<unsigned long long>(worldlab::displayRid));
+        if(ImGui::Button("Use selected Discovery weapon"))worldlab::displayRid=g_selectedDiscoveryRid;
+        ImGui::SameLine();if(ImGui::Button("Use configured Q-Pistol"))worldlab::displayRid=0;
+        ImGui::TextWrapped("%s",worldlab::status.c_str());
+    }
+    if(ImGui::Button("Spawn one weapon on ground"))worldlab::Queue(false,GetTickCount64());
+    ImGui::SameLine();if(ImGui::Button("Drop equipped weapon once"))worldlab::Queue(true,GetTickCount64());
     const int message=result.load();
-    if(message==1)ImGui::TextWrapped("Ground request received; native placement unavailable in this build.");
-    if(message==2)ImGui::TextWrapped("Drop request received; native transfer unavailable in this build.");
-    if(message==3)ImGui::TextWrapped("Request ignored: player not ready.");
     if(message==4)ImGui::TextUnformatted("Controller settings saved.");
     if(message==5)ImGui::TextUnformatted("Controller settings could not be saved.");
     ImGui::Separator();
@@ -5160,14 +5171,8 @@ bool OverlayInitialize(
 
 bool OverlayPump(bool playerReady) {
     experimental::Poll(playerReady,g_requestedVisible.load(std::memory_order_acquire));
-    if(experimental::Take(experimental::Ground)){
-        experimental::result.store(playerReady?1:3);
-        Log("Experimental ground request: %s",playerReady?"native placement unavailable; no game action":"player not ready");
-    }
-    if(experimental::Take(experimental::Drop)){
-        experimental::result.store(playerReady?2:3);
-        Log("Experimental drop request: %s",playerReady?"native transfer unavailable; no game action":"player not ready");
-    }
+    if(experimental::Take(experimental::Ground))worldlab::Queue(false,GetTickCount64());
+    if(experimental::Take(experimental::Drop))worldlab::Queue(true,GetTickCount64());
     const bool controllerToggle=experimental::Take(experimental::Menu);
 
 

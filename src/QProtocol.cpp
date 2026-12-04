@@ -22,8 +22,14 @@
 
 #include "Overlay.h"
 #include "Updates.h"
+#include "WorldLab.h"
+#include "runtime/WorldPlacement.h"
+#include "runtime/EquippedWeapon.h"
 
 namespace qp {
+void PollWorldLab();
+void TickWorldLab();
+bool LabOwnsCompletion(std::uintptr_t source, std::uintptr_t reference);
 
 constexpr std::uintptr_t kExpectedSizeOfImage = 0x06D32000;
 constexpr DWORD kExpectedTimeDateStamp = 0x6AEAFDDA;
@@ -2091,6 +2097,7 @@ DWORD WINAPI WorkerThread(LPVOID) {
         const bool overlayVisible =
             OverlayIsVisible();
         const unsigned controllerRequests=OverlayConsumeControllerRequests();
+        PollWorldLab();
 
         // Always advance edge state, even while the overlay is open.
         // This prevents held keys from leaking into gameplay when the menu closes.
@@ -2328,8 +2335,11 @@ runtime::PickupResult PublishPickupGameplayThread(const PendingPickupRequest& re
     return ok ? runtime::PickupResult::Published : runtime::PickupResult::NativeFault;
 }
 }
+namespace qp {
+#include "WorldLabRuntime.inl"
+}
 extern "C" bool QpOwnsAutoSpawnCompletion(std::uintptr_t source, std::uintptr_t reference) noexcept {
-    try { return qp::OwnsAutoSpawnCompletion(source, reference); }
+    try { return qp::LabOwnsCompletion(source, reference) || qp::OwnsAutoSpawnCompletion(source, reference); }
     catch (...) { return false; } // A failed observation leaves the original native call in place.
 }
 extern "C" void QpGameplayTick() {
@@ -2355,6 +2365,7 @@ extern "C" void QpGameplayTick() {
         qp::g_tickPlayer = qp::ReadDispatchPlayer();
         qp::g_ammoMailbox.Complete(*command, qp::g_tickPlayer.snapshot, result);
     }
+    qp::TickWorldLab();
     qp::g_tickBusy.clear(std::memory_order_release);
 }
 
