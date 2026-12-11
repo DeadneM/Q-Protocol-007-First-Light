@@ -4,6 +4,7 @@
 #include <mutex>
 #include "runtime/NativePlayer.h"
 #include "runtime/NativeInventory.h"
+#include "runtime/NativeSourceBindings.h"
 #include "runtime/WeaponSwap.h"
 #include "runtime/OwnedAutoSpawn.h"
 #include "runtime/GameplayMailbox.h"
@@ -987,33 +988,18 @@ bool BuildGraphIndex() {
     std::sort(spawners.begin(), spawners.end());
     spawners.erase(std::unique(spawners.begin(), spawners.end()), spawners.end());
 
+    NativeMemoryReader sourceReader;
+    std::uint32_t sourceMask = 0;
+    if (!ReadNativeThreadMask(sourceMask)) {
+        Log("[ERROR] Graph links unavailable: native source-generation mask unreadable.");
+        return false;
+    }
     for (const std::uintptr_t spawner : spawners) {
-        std::uintptr_t begin = 0;
-        std::uintptr_t end = 0;
-
-        if (!SafeRead(spawner + 0x18, begin) ||
-            !SafeRead(spawner + 0x20, end) ||
-            !begin ||
-            end <= begin) {
-            continue;
-        }
-
-        const std::uintptr_t bytes = end - begin;
-        if (bytes > 0x10000 || (bytes & 0xF) != 0) {
-            continue;
-        }
-
-        for (std::uintptr_t entry = begin; entry + 8 <= end; entry += 0x10) {
-            std::uintptr_t item = 0;
-            if (!SafeRead(entry, item)) {
-                continue;
-            }
-
+        const auto sources = runtime::ReadSourceComponents(sourceReader, g_exeBase, sourceMask, spawner, itemVtable);
+        if (!sources.valid) continue;
+        for (const auto item : sources.components) {
             const auto it = itemToRid.find(item);
-            if (it == itemToRid.end()) {
-                continue;
-            }
-
+            if (it == itemToRid.end()) continue;
             auto& graph = g_graphs[it->second];
             if (!graph.spawner) {
                 graph.spawner = spawner;

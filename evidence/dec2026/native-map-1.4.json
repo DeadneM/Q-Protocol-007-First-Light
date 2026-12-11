@@ -1948,6 +1948,18 @@
       "new": "0x1547cc0",
       "bytes": "48895c2418555657415641574883ec4033db488bfa891a498be8488b91900000",
       "length": 32
+    },
+    {
+      "name": "1.4 source binding 14",
+      "new": "0x1843add",
+      "bytes": "48397e107422488b055e675d048b4e08",
+      "length": 16
+    },
+    {
+      "name": "1.4 source binding 15",
+      "new": "0x1843ddc",
+      "bytes": "4883c618483b75480f",
+      "length": 9
     }
   ],
   "materialChanges": [
@@ -1955,7 +1967,8 @@
     "Gameplay epilogue stack frame 0xD0 instead of 0x100.",
     "Native dynamic-source RID at +0x128, formerly +0x120.",
     "Native AUTO world/ordinary virtual slots +0x1B8/+0x190, delta remains 0x28.",
-    "Event owner lock +0x24830; ammo event 0x1E8, instant pickup 0xFD, world transfer 0x1A7."
+    "Event owner lock +0x24830; ammo event 0x1E8, instant pickup 0xFD, world transfer 0x1A7.",
+    "Native spawn source vector entries are 24-byte cached bindings, not 16-byte raw references; link via validated typed component at +0x10."
   ],
   "limits": "Static function/type/field correspondence; live player/item lifecycle and event receipt still require game validation."
 }

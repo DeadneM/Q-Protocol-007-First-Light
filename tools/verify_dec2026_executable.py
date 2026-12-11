@@ -16,7 +16,7 @@ for name,body in re.findall(r'constexpr BYTE (k\w+Preimage)\[\d+\]\s*=\s*\{([^}]
     rva=int(re.search(r'constexpr std::uintptr_t '+name.replace('Preimage','Rva')+r'\s*=\s*(0x[0-9A-Fa-f]+)',core)[1],16)
     guards.append((rva,bytes(int(v,16) for v in re.findall(r'0x([0-9A-Fa-f]{2})',body))))
 expected=[(int(g['new'],16),bytes.fromhex(g['bytes'])) for g in report['guards']]
-assert len(guards)==46 and Counter(guards)==Counter(expected),'Missing or unreviewed guard range'
+assert len(guards)==48 and Counter(guards)==Counter(expected),'Missing or unreviewed guard range'
 links=[]
 block=re.search(r'links\[\]\[2\] = \{([\s\S]+?)\n    \};',core)[1]
 links.extend((int(a,16),int(b,16)) for a,b in re.findall(r'\{(0x[0-9A-F]+), (0x[0-9A-F]+)\}',block))
@@ -47,6 +47,6 @@ if args.executable:
         value=bytes(int(x,16) for x in re.findall(r'0x([0-9A-F]{2})',raw))
         assert read(site,3)==value
     assert all(x['old_site_matches'] for x in inv['preimages'].values())
-    print('PRIVATE PE PASS: exact supported SHA/PE, 46 byte ranges, 8 pointer links and native 3-byte LTK force sites. Game not run.')
+    print('PRIVATE PE PASS: exact supported SHA/PE, 48 byte ranges, 8 pointer links and native 3-byte LTK force sites. Game not run.')
 else:
-    print('Reviewed native map source PASS: 46 exact byte ranges and 8 pointer links present. CI has no game executable; no gameplay claim.')
+    print('Reviewed native map source PASS: 48 exact byte ranges and 8 pointer links present. CI has no game executable; no gameplay claim.')

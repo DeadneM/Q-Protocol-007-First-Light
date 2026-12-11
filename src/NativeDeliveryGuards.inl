@@ -48,5 +48,11 @@ bool ValidateNativeDeliveryMap() {
     std::uintptr_t placement = 0, worldThrow = 0;
     if (!SafeRead(g_exeBase + 0x02F9B480, placement) || placement != g_exeBase + 0x018470F0 ||
         !SafeRead(g_exeBase + 0x02F9B4A8, worldThrow) || worldThrow != g_exeBase + 0x018473F0) return false;
+    const BYTE expected14[] = {0x48, 0x39, 0x7E, 0x10, 0x74, 0x22, 0x48, 0x8B, 0x05, 0x5E, 0x67, 0x5D, 0x04, 0x8B, 0x4E, 0x08};
+    BYTE actual14[sizeof(expected14)]{};
+    if (!SafeRead(g_exeBase + 0x01843ADD, actual14) || memcmp(actual14, expected14, sizeof(expected14))) return false;
+    const BYTE expected15[] = {0x48, 0x83, 0xC6, 0x18, 0x48, 0x3B, 0x75, 0x48, 0x0F};
+    BYTE actual15[sizeof(expected15)]{};
+    if (!SafeRead(g_exeBase + 0x01843DDC, actual15) || memcmp(actual15, expected15, sizeof(expected15))) return false;
     return true;
 }
