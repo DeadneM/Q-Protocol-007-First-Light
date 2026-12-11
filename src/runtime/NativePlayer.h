@@ -36,9 +36,9 @@ NativePlayer ReadNativePlayer(Reader& read, std::uintptr_t base, std::uint32_t m
         return ref.pointer && table && read(table + std::uintptr_t(index) * 4, cell) &&
             (cell & mask) == generation;
     };
-    if (!read(base + 0x05E1A248, table) || !table ||
-        !read(base + 0x06579AA8, singleton) || !singleton ||
-        !read(singleton, vtable) || vtable != base + 0x02F2FE98 ||
+    if (!read(base + 0x05E1B2C8, table) || !table ||
+        !read(base + 0x06579718, singleton) || !singleton ||
+        !read(singleton, vtable) || vtable != base + 0x02F30070 ||
         !read(singleton + 0x18, binding) || !binding.component || !valid(binding.reference)) return out;
 
     // The native singleton's +28 cache is already cast to the character type.
@@ -49,13 +49,13 @@ NativePlayer ReadNativePlayer(Reader& read, std::uintptr_t base, std::uint32_t m
     }
     std::uint32_t spawnerId = 0, invalidId = 0;
     if (!read(binding.component + 0x200, spawnerId) ||
-        !read(base + 0x06829C24, invalidId) || spawnerId == invalidId) {
+        !read(base + 0x06829D64, invalidId) || spawnerId == invalidId) {
         out.reason = "local character has no player owner";
         return out;
     }
     struct Range { std::uintptr_t begin = 0, end = 0; bool operator==(const Range&) const = default; };
     Range players{}, finalPlayers{};
-    if (!read(base + 0x06846A70, players) || players.end < players.begin ||
+    if (!read(base + 0x06846BB0, players) || players.end < players.begin ||
         (players.end - players.begin) % sizeof(EntityReference) ||
         players.end - players.begin > 64 * sizeof(EntityReference)) {
         out.reason = "native player registry unavailable";
@@ -68,7 +68,7 @@ NativePlayer ReadNativePlayer(Reader& read, std::uintptr_t base, std::uint32_t m
         EntityReference ref{};
         std::uint32_t id = 0, runtimeId = 0;
         if (!read(at, ref) || !valid(ref) || !read(ref.pointer, vtable) ||
-            vtable != base + 0x02F79250 || !read(ref.pointer + 0x1AC, id) || id != spawnerId ||
+            vtable != base + 0x02F789C0 || !read(ref.pointer + 0x1AC, id) || id != spawnerId ||
             !read(ref.pointer + 0x1A8, runtimeId) || !runtimeId || runtimeId == 0xFFFFFFFF) continue;
         if (owner.pointer) { out.reason = "ambiguous local player owner"; return out; }
         owner = ref; ownerAddress = at; playerId = runtimeId;
@@ -79,7 +79,7 @@ NativePlayer ReadNativePlayer(Reader& read, std::uintptr_t base, std::uint32_t m
     // keyed by the character's +200 spawner ID. Refuse unavailable state.
     std::uintptr_t root = 0, sequence = 0;
     Range sequences{};
-    if (!read(base + 0x06579138, root) || !root || !read(root + 0x108, sequence) || !sequence ||
+    if (!read(base + 0x06579278, root) || !root || !read(root + 0x108, sequence) || !sequence ||
         !read(sequence + 0x40, sequences) || sequences.end < sequences.begin ||
         (sequences.end - sequences.begin) % 4 || sequences.end - sequences.begin > 4096) {
         out.reason = "player sequence state unavailable";
@@ -108,7 +108,7 @@ NativePlayer ReadNativePlayer(Reader& read, std::uintptr_t base, std::uint32_t m
     }
     if (!read(singleton + 0x18, after) || after != binding || !valid(binding.reference) ||
         !read(ownerAddress, finalOwner) || finalOwner != owner || !valid(owner) ||
-        !read(base + 0x06846A70, finalPlayers) || finalPlayers != players) {
+        !read(base + 0x06846BB0, finalPlayers) || finalPlayers != players) {
         out.reason = "local player changed during observation";
         return out;
     }
@@ -116,12 +116,12 @@ NativePlayer ReadNativePlayer(Reader& read, std::uintptr_t base, std::uint32_t m
     std::uint32_t finalSpawnerId = 0, finalRuntimeId = 0, finalOwnerId = 0;
     Range finalSequences{}, finalNotAlive{};
     std::uintptr_t finalHealth = 0;
-    if (!read(base + 0x06579AA8, finalSingleton) || finalSingleton != singleton ||
-        !read(base + 0x05E1A248, finalTable) || finalTable != table ||
+    if (!read(base + 0x06579718, finalSingleton) || finalSingleton != singleton ||
+        !read(base + 0x05E1B2C8, finalTable) || finalTable != table ||
         !read(binding.component + 0x200, finalSpawnerId) || finalSpawnerId != spawnerId ||
         !read(owner.pointer + 0x1AC, finalOwnerId) || finalOwnerId != spawnerId ||
         !read(owner.pointer + 0x1A8, finalRuntimeId) || finalRuntimeId != playerId ||
-        !read(base + 0x06579138, finalRoot) || finalRoot != root ||
+        !read(base + 0x06579278, finalRoot) || finalRoot != root ||
         !read(root + 0x108, finalSequence) || finalSequence != sequence ||
         !read(sequence + 0x40, finalSequences) || finalSequences != sequences ||
         !read(root + 8, finalHealth) || finalHealth != health ||
@@ -137,7 +137,7 @@ NativePlayer ReadNativePlayer(Reader& read, std::uintptr_t base, std::uint32_t m
     out.reason = !alive ? "local player not alive" : inSequence ? "local player in native sequence" : "local character available";
     EntityReference loadout{};
     if (read(owner.pointer + 0x188, loadout) && valid(loadout) &&
-        read(loadout.pointer, vtable) && vtable == base + 0x02F8A3A0) out.loadout = loadout.pointer;
+        read(loadout.pointer, vtable) && vtable == base + 0x02F89F10) out.loadout = loadout.pointer;
     return out;
 }
 } // namespace qp::runtime

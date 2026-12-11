@@ -21,8 +21,8 @@ static void Check(bool yes){++checks;if(!yes){std::printf("World lab failed chec
 int main(){
     constexpr std::uintptr_t base=0x140000000,root=0x20000000,inventory=0x21000000,manager=0x22000000,character=0x23000000,item=0x24000000;
     constexpr std::uint32_t actor=0x1010003,player=0x1010002,id=0x1010004;
-    Memory m;m.Put(base+0x06579138,root);m.Put(root+0x38,inventory);m.Put(character+0x200,actor);m.Put(base+0x06579B48,manager);
-    m.Put<std::uintptr_t>(base+0x05E1A248,0x25000000);m.Put<std::uint32_t>(0x25000014,1);
+    Memory m;m.Put(base+0x06579278,root);m.Put(root+0x38,inventory);m.Put(character+0x200,actor);m.Put(base+0x06579C48,manager);
+    m.Put<std::uintptr_t>(base+0x05E1B2C8,0x25000000);m.Put<std::uint32_t>(0x25000014,1);
     Table(m,inventory+0xE0,0x30000000,0x31000000);m.Put<std::uint32_t>(0x3000000c,id);
     Table(m,inventory+0x1A0,0x32000000,0x33000000);m.Put(0x32000030,NativeRange{0x34000000,0x34000004});m.Put(0x34000000,id);
     Table(m,manager+0x90,0x35000000,0x36000000);m.Put(0x35000040,EntityReference{item,0x100000005});m.Put(item+0x4A,id);

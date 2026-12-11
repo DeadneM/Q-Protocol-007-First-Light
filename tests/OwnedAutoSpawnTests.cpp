@@ -25,7 +25,7 @@ constexpr EntityReference source{0x30001000,0x100000006}, output{0x50000000,0x10
 const Ticket first{1,1,1,{1,2,3}}, second{2,1,1,{1,2,3}};
 static Memory Good() {
     Memory m;
-    m.Put<std::uintptr_t>(base+0x05E1A248,0x10000000);
+    m.Put<std::uintptr_t>(base+0x05E1B2C8,0x10000000);
     m.Put<std::uint32_t>(0x10000018,1);
     m.Put(source.pointer+0x128,fixtureRid);
     m.Put(spawner+0x38,SpawnBatch{recordAddress,recordAddress+56,recordAddress+56});

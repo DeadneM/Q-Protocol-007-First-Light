@@ -50,7 +50,7 @@ bool LabPublishWorld(const worldlab::WorldPacket& packet){
     std::uintptr_t owner=0;
     if(!SafeRead(g_exeBase+kAmmoOwnerGlobalRva,owner)||!owner||!LabQueueBound(owner+0x1CF48,48))return false;
     using Insert=void*(__fastcall*)(void*,const worldlab::WorldPacket*);
-    const auto insert=reinterpret_cast<Insert>(g_exeBase+0x0055D960);
+    const auto insert=reinterpret_cast<Insert>(g_exeBase+0x0055D940);
     const auto notify=reinterpret_cast<NativeAmmoNotifyFn>(g_exeBase+kNativeAmmoNotifyRva);
     auto* cs=reinterpret_cast<LPCRITICAL_SECTION>(owner+kAmmoLockOffset);
     bool locked=false,ok=true;
@@ -63,11 +63,11 @@ bool LabPublishWorld(const worldlab::WorldPacket& packet){
 
 bool LabPublishDrop(std::uint32_t actor,std::uint32_t item,std::uint32_t& handle){
     std::uintptr_t owner=0;std::uint32_t stamp=0;
-    if(!SafeRead(g_exeBase+0x06579180,owner)||!owner||!SafeRead(g_exeBase+0x06828E58,stamp)||
+    if(!SafeRead(g_exeBase+0x065792C0,owner)||!owner||!SafeRead(g_exeBase+0x06828F98,stamp)||
        !LabQueueBound(owner+0x8C0+0x40,20))return false;
     const worldlab::DropPacket packet{0,actor,0,item,stamp};
     using Insert=void*(__fastcall*)(void*,std::uint32_t*,const worldlab::DropPacket*);
-    const auto insert=reinterpret_cast<Insert>(g_exeBase+0x01547CC0);
+    const auto insert=reinterpret_cast<Insert>(g_exeBase+0x01548170);
     __try{insert(reinterpret_cast<void*>(owner+0x8C0),&handle,&packet);return true;}
     __except(EXCEPTION_EXECUTE_HANDLER){g_labFault.store(true);return false;}
 }

@@ -20,11 +20,11 @@ struct Memory {
 };
 constexpr std::uintptr_t base=0x140000000,spawner=0x20000000,begin=0x21000000;
 constexpr std::uintptr_t component=0x22000000,entity=0x23000000,generationTable=0x24000000;
-constexpr std::uintptr_t vt=base+0x2F9B2F0;
+constexpr std::uintptr_t vt=base+0x02F9A180;
 static Memory Good(){
     Memory m;m.Put(spawner+0x18,NativeRange{begin,begin+24});
     m.Put(begin,CharacterBinding{{entity,0x100000005},component});
-    m.Put(base+0x05E1A248,generationTable);m.Put<std::uint32_t>(generationTable+5*4,1);
+    m.Put(base+0x05E1B2C8,generationTable);m.Put<std::uint32_t>(generationTable+5*4,1);
     m.Put(component,vt);return m;
 }
 static unsigned checks=0;
