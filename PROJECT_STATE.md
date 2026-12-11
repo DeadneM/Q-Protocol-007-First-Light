@@ -1,6 +1,6 @@
-## 2026-12-11 — 1.4 remap beta.3 in CI
+## 2026-12-11 — 1.4 remap beta.3 published for testing
 
-Game 1.4.0.0/Steam 27254960 executable saved and matched to the installed EXE: f1fea9ff7bb4f5b8e374e688b24a66cab4655e4acdc3c86bca4205e4b0c2106b. Port isolated in experiment/v0.9.9-dec2026-remap. Native event layouts, dynamic source RID and virtual slots, LTK instruction/register ABI and gameplay epilogue adapted; original compatibility checks refreshed, not bypassed. Private PE audit: 46 byte-range checks and eight pointer links pass. Full build/game acceptance pending; no installation. See [December contract](docs/DEC2026_GAME_UPDATE_REMAP.md). Stable accepted v0.9.8 and experimental beta.2 artifacts retained.
+Game 1.4.0.0/Steam 27254960 executable saved and matched to the installed EXE: f1fea9ff7bb4f5b8e374e688b24a66cab4655e4acdc3c86bca4205e4b0c2106b. Port isolated in experiment/v0.9.9-dec2026-remap. Native event layouts, dynamic source RID and virtual slots, LTK instruction/register ABI and gameplay epilogue adapted; original compatibility checks refreshed, not bypassed. Private PE audit: 46 byte-range checks and eight pointer links pass. Full CI 48746786889 and publication 48747408972 succeeded, frozen source 38d6d57. Public ZIP/tag/manifest and real updater compatibility/download/extraction checks passed, including old-EXE exclusion. Game acceptance pending; no installation. See [December contract](docs/DEC2026_GAME_UPDATE_REMAP.md). Stable accepted v0.9.8 and experimental beta.2 artifacts retained.
 
 ## 2026-12-04 — native weapon lab beta.2 published for testing
 
