@@ -1,3 +1,7 @@
+## 2026-12-11 — next game update 27297822
+
+Beta.4 build 48 targets the newly installed 1.4.0.0 EXE (SHA 1adc050b41b4...). It retains the source-binding correction and retargets reviewed native addresses only. Exact private PE checks pass; CI and gameplay acceptance pending. Candidate build 47 was not published/installed. See V099_BETA4_SOURCE_BINDINGS.md.
+
 ## 2026-12-11 — beta.3 partial runtime result / beta.4 candidate
 
 F1/menu user-confirmed. Player availability seen in log; graph linking fails (0/41 RID entries, 42 spawners) before native spawn. Beta.4 repairs the 24-byte cached-source binding format, preserving existing native delivery paths. In CI, not game-validated. See V099_BETA4_SOURCE_BINDINGS.md.

@@ -1,3 +1,7 @@
+## 2026-12-11 — second 1.4 executable
+
+Steam 27297822 replaces the EXE without changing its 1.4.0.0 file-version string. Preserved EXE-only comparison, strictly matched instructions/type identities, refreshed exact compatibility guards and retained beta.4 source-binding repair. No blanket offset shift, disabled gate or premature runtime acceptance.
+
 ## 2026-12-11 — 1.4 source vector correction
 
 Beta.3 runtime exposes a missed structure change: 24-byte source bindings with cached component, while the port retained 16-byte link traversal. Corrected scoped discovery, generation/type/reread checks and exact cache/stride preimages; no player-ready bypass or weapon-ID guesses. See V099_BETA4_SOURCE_BINDINGS.md; actual receipt pending.

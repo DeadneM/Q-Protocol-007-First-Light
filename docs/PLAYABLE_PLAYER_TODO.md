@@ -1,3 +1,9 @@
+## 2026-12-11 — acceptance moves to Steam 27297822
+
+- Retargeted beta.4 source repair to the new exact EXE; build 48 in CI.
+- Still required: new-patch startup/F1/menu, nonzero coherent source links, actual manual/AUTO receipt and Q-Pistol variants, then separate modes/ammo/lab trials.
+- Build 47 success and prior F1/menu user feedback are not gameplay acceptance of this new EXE.
+
 ## 2026-12-11 — beta.4 source-link acceptance
 
 - Beta.3 F1 and menu confirmed by maintainer; preserve them.

@@ -1,3 +1,7 @@
+## 2026-12-11 — Steam 27297822 hotfix / beta.4 build 48
+
+Maintainer finished the next Steam update. Installed EXE copied and verified: 1.4.0.0, SHA 1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25, Steam 27297822. Only EXE preservation requested for the game-update operation; no mod/config backup retained for that operation, no game writes. The successful but uninstalled/unpublished source-binding candidate build 47 is retained in Git/CI; build 48 keeps the beta.4 version and source repair, retargeting exact native locations to the new EXE. Private PE checks (48 byte checks, eight links) and strict relocation-only source audit pass. Full build in CI; no new gameplay validation or installation. See docs/V099_BETA4_SOURCE_BINDINGS.md and evidence/dec2026/native-map-1.4.27297822.json.
+
 ## 2026-12-11 — beta.4 repairs 1.4 source links
 
 Maintainer confirms beta.3 F1 and menu only. Actual log confirms playable player and 41 RID entries/42 spawners but ZERO linked graphs, causing shared weapon requests to fail before native creation. The 1.4 source vector is 24-byte cached bindings, not beta.3's retained 16-byte raw references. Repaired only source linking with generation/type/coherent-read checks; native grant/session/AUTO/ASM/render/input/defaults preserved. Full build in CI; game result pending. See docs/V099_BETA4_SOURCE_BINDINGS.md. Raw log retained privately, sanitized evidence in evidence/dec2026/beta4-source-bindings.json.
