@@ -8,7 +8,7 @@
 
 # Q Protocol — 007 First Light
 
-Experimental branch: [v0.9.9-beta.3 game 1.4 remap](docs/DEC2026_GAME_UPDATE_REMAP.md), retaining the G1/G2/D1/D2 lab and optional controller bindings. Build/gameplay validation status is tracked in that document. Stable accepted base remains v0.9.8.
+Experimental branch: [v0.9.9-beta.4 source-link repair for game 1.4](docs/V099_BETA4_SOURCE_BINDINGS.md), retaining the G1/G2/D1/D2 lab and optional controller bindings. Beta.3 F1/menu are user-confirmed; weapon-source recovery requires live validation. Stable accepted base remains v0.9.8.
 
 Q Protocol is an unofficial PC gameplay patch for **007 First Light** built around a small set of game-native actions and a configurable in-game overlay.
 

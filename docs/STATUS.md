@@ -1,3 +1,7 @@
+## 2026-12-11 — beta.3 partial runtime result / beta.4 candidate
+
+F1/menu user-confirmed. Player availability seen in log; graph linking fails (0/41 RID entries, 42 spawners) before native spawn. Beta.4 repairs the 24-byte cached-source binding format, preserving existing native delivery paths. In CI, not game-validated. See V099_BETA4_SOURCE_BINDINGS.md.
+
 ## 2026-12-11 — game 1.4 port
 
 Beta.3/build 46 targets exact Steam 27254960 executable. Static PE/byte/pointer and source delta checks pass; native ABI CPU tests and full build passed (48746786889), prerelease v0.9.9-beta.3 published (48747408972). Public package and updater compatibility checks passed. No game validation or installation. See DEC2026_GAME_UPDATE_REMAP.md.

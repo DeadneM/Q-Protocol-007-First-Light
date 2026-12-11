@@ -1,3 +1,7 @@
+## 2026-12-11 — 1.4 source vector correction
+
+Beta.3 runtime exposes a missed structure change: 24-byte source bindings with cached component, while the port retained 16-byte link traversal. Corrected scoped discovery, generation/type/reread checks and exact cache/stride preimages; no player-ready bypass or weapon-ID guesses. See V099_BETA4_SOURCE_BINDINGS.md; actual receipt pending.
+
 ## 2026-12-11 — Steam 27254960 / 1.4 native remap
 
 New game binary requires material event/vtable/source-layout and hook ABI changes, not a timestamp-only update. Exact native checks retained and refreshed; CPU execution tests added for gameplay/LTK replay. Menu/controller/default configuration and established gameplay logic retained. See DEC2026_GAME_UPDATE_REMAP.md; gameplay validation pending.

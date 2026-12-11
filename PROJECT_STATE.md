@@ -1,3 +1,7 @@
+## 2026-12-11 — beta.4 repairs 1.4 source links
+
+Maintainer confirms beta.3 F1 and menu only. Actual log confirms playable player and 41 RID entries/42 spawners but ZERO linked graphs, causing shared weapon requests to fail before native creation. The 1.4 source vector is 24-byte cached bindings, not beta.3's retained 16-byte raw references. Repaired only source linking with generation/type/coherent-read checks; native grant/session/AUTO/ASM/render/input/defaults preserved. Full build in CI; game result pending. See docs/V099_BETA4_SOURCE_BINDINGS.md. Raw log retained privately, sanitized evidence in evidence/dec2026/beta4-source-bindings.json.
+
 ## 2026-12-11 — beta.3 installed after incompatible beta.2 diagnosis
 
 The maintainer reports that the mod is no longer loaded. Live local DXGI log confirms QProtocol.asi loaded successfully; the mod log identifies beta.2/build 45 and its explicit 1.4 executable rejection. The compatible beta.3 had been published but not installed. With the game closed, installed the verified beta.3/build 46 pair into the current Retail directory on P:, preserving a verified backup of beta.2 and byte-identical personal INI. Independent post-install hashes match the frozen release; the installed game EXE matches supported 1.4 SHA f1fea9ff7bb4f5b8e374e688b24a66cab4655e4acdc3c86bca4205e4b0c2106b. Private installation receipt retained under backups. No game launch or gameplay acceptance: next launch must verify the new build log, startup/readiness and established F3/F4/AUTO/F1 behavior before lab trials.

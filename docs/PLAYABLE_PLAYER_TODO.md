@@ -1,3 +1,9 @@
+## 2026-12-11 — beta.4 source-link acceptance
+
+- Beta.3 F1 and menu confirmed by maintainer; preserve them.
+- Implemented 24-byte source linking to address zero linked graphs.
+- TODO after build: verify native sources linked, actual F3/AUTO receipts including silenced Q-Pistol, F4, then separate ammo/lab/story/Tac Sim checks. No functional success inferred from CPU fixtures.
+
 ## 2026-12-11 — 1.4 update acceptance
 
 - Ported reviewed native RVAs, source resource field, event queues and hook replay; no compatibility bypass.
