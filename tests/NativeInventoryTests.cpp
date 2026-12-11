@@ -42,18 +42,18 @@ static void Table(Memory& m,std::uintptr_t table,std::uintptr_t page,std::uintpt
 }
 static Memory Good() {
     Memory m;
-    m.Put<std::uintptr_t>(base+0x05CF8750,0x10000000);
+    m.Put<std::uintptr_t>(base+0x05E1A248,0x10000000);
     m.Put<std::uint32_t>(0x10000014,1); m.Put<std::uint32_t>(0x10000018,1);
     m.Put<std::uintptr_t>(output.pointer,0x30020000);
     m.Put<std::uintptr_t>(0x30020020,0x30030000);
     m.Put(0x30030000,NativeRange{0x30040000,0x30040010});
-    m.Put<std::uintptr_t>(0x30040000,base+0x067931B8);
+    m.Put<std::uintptr_t>(0x30040000,base+0x068E38B8);
     m.Put<std::int64_t>(0x30040008,-8);
     m.Put(itemPointer+0x4A,itemId);
-    m.Put(base+0x06454EC8,entityManager);
+    m.Put(base+0x06579B48,entityManager);
     Table(m,entityManager+0x90,0x41000000,0x42000000);
     m.Put(0x41000040,EntityReference{itemPointer,output.key});
-    m.Put<std::uintptr_t>(base+0x06453CF8,0x53000000);
+    m.Put<std::uintptr_t>(base+0x06579138,0x53000000);
     m.Put(0x53000038,inventoryAddress);
     Table(m,inventoryAddress+0x1A0,0x51000000,0x54000000);
     m.Put(attachedSlot,NativeRange{attachedBegin,attachedBegin+4});
@@ -75,7 +75,7 @@ int main() {
     Require(ReadAttachment(m,base,0xFFFFFFFF,playerId,item)==Attachment::Absent,"another item is not this delivery");
     m=Good();m.Put(attachedSlot,NativeRange{});
     Require(ReadAttachment(m,base,0xFFFFFFFF,playerId,item)==Attachment::Absent,"known empty inventory is distinct from unreadable state");
-    m=Good();m.Put<std::uintptr_t>(base+0x06453CF8,0);
+    m=Good();m.Put<std::uintptr_t>(base+0x06579138,0);
     Require(ReadAttachment(m,base,0xFFFFFFFF,playerId,item)==Attachment::Unknown,"missing scene cannot authorize pickup");
     m=Good();m.Put(attachedSlot,NativeRange{attachedBegin,attachedBegin+4096});
     Require(ReadAttachment(m,base,0xFFFFFFFF,playerId,item)==Attachment::Unknown,"oversized inventory refused");

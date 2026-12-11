@@ -64,7 +64,7 @@ bool LiveEntity(Reader& read, std::uintptr_t base, std::uint32_t mask, const Ent
     std::uint32_t generation = 0;
     const auto index = static_cast<std::uint32_t>(ref.key);
     return mask && ref.pointer && ref.key && index < 0x1000000 &&
-        read(base+0x05CF8750, table) && table && read(table+std::uintptr_t(index)*4, generation) &&
+        read(base+0x05E1A248, table) && table && read(table+std::uintptr_t(index)*4, generation) &&
         (generation & mask) == static_cast<std::uint32_t>(ref.key >> 32);
 }
 
@@ -92,7 +92,7 @@ NativeItem ReadNativeItem(Reader& read, std::uintptr_t base, std::uint32_t mask,
         std::uintptr_t descriptor = 0;
         std::int64_t offset = 0;
         if (!read(at, descriptor) || !read(at+8, offset)) return {};
-        if (descriptor != base+0x067931B8) continue;
+        if (descriptor != base+0x068E38B8) continue;
         if (item || offset < -0x100000 || offset > 0x100000) return {};
         if (offset < 0 && created.pointer < static_cast<std::uintptr_t>(-offset)) return {};
         item = offset < 0 ? created.pointer-static_cast<std::uintptr_t>(-offset)
@@ -102,7 +102,7 @@ NativeItem ReadNativeItem(Reader& read, std::uintptr_t base, std::uint32_t mask,
     std::uintptr_t manager = 0;
     EntityReference registered{};
     if (!item || !read(item+0x4A, id) || !id || id == 0xFFFFFFFF ||
-        !read(base+0x06454EC8, manager) || !manager) return {};
+        !read(base+0x06579B48, manager) || !manager) return {};
     const auto slot = NativeHandleSlot(read, manager+0x90, id, 16);
     if (!slot || !read(slot, registered) || registered.pointer != item || registered.key != created.key ||
         !LiveEntity(read, base, mask, registered) || !read(interfaces, finalTypes) || finalTypes != types ||
@@ -119,7 +119,7 @@ Attachment ReadAttachment(Reader& read, std::uintptr_t base, std::uint32_t mask,
     std::uint32_t playerId, const NativeItem& item) {
     if (!item || !LiveEntity(read, base, mask, item.created)) return Attachment::Unknown;
     std::uintptr_t root = 0, inventory = 0;
-    if (!read(base+0x06453CF8, root) || !root || !read(root+0x38, inventory) || !inventory) return Attachment::Unknown;
+    if (!read(base+0x06579138, root) || !root || !read(root+0x38, inventory) || !inventory) return Attachment::Unknown;
     const auto slot = NativeHandleSlot(read, inventory+0x1A0, playerId, 24);
     NativeRange items{}, after{};
     if (!slot || !read(slot, items) || items.end < items.begin ||
@@ -139,7 +139,7 @@ Attachment ReadAttachment(Reader& read, std::uintptr_t base, std::uint32_t mask,
         if (!read(items.begin+i*4, id) || id != observed[i]) return Attachment::Unknown;
     }
     std::uintptr_t finalRoot = 0, finalInventory = 0;
-    if (!read(slot, after) || after != items || !read(base+0x06453CF8, finalRoot) || finalRoot != root ||
+    if (!read(slot, after) || after != items || !read(base+0x06579138, finalRoot) || finalRoot != root ||
         !read(root+0x38, finalInventory) || finalInventory != inventory ||
         NativeHandleSlot(read, inventory+0x1A0, playerId, 24) != slot ||
         !LiveEntity(read, base, mask, item.created)) return Attachment::Unknown;

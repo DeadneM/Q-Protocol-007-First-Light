@@ -48,14 +48,14 @@ bool LabQueueBound(std::uintptr_t at,std::size_t stride){
 
 bool LabPublishWorld(const worldlab::WorldPacket& packet){
     std::uintptr_t owner=0;
-    if(!SafeRead(g_exeBase+kAmmoOwnerGlobalRva,owner)||!owner||!LabQueueBound(owner+0x1C458,48))return false;
+    if(!SafeRead(g_exeBase+kAmmoOwnerGlobalRva,owner)||!owner||!LabQueueBound(owner+0x1CF48,48))return false;
     using Insert=void*(__fastcall*)(void*,const worldlab::WorldPacket*);
-    const auto insert=reinterpret_cast<Insert>(g_exeBase+0x0054D1F0);
+    const auto insert=reinterpret_cast<Insert>(g_exeBase+0x0055D960);
     const auto notify=reinterpret_cast<NativeAmmoNotifyFn>(g_exeBase+kNativeAmmoNotifyRva);
     auto* cs=reinterpret_cast<LPCRITICAL_SECTION>(owner+kAmmoLockOffset);
     bool locked=false,ok=true;
-    __try{EnterCriticalSection(cs);locked=true;insert(reinterpret_cast<void*>(owner+0x1C458),&packet);
-        notify(reinterpret_cast<void*>(owner),0x19D,reinterpret_cast<void*>(owner+0x1C3B8));}
+    __try{EnterCriticalSection(cs);locked=true;insert(reinterpret_cast<void*>(owner+0x1CF48),&packet);
+        notify(reinterpret_cast<void*>(owner),0x1A7,reinterpret_cast<void*>(owner+0x1CEA8));}
     __except(EXCEPTION_EXECUTE_HANDLER){ok=false;g_labFault.store(true);}
     if(locked){__try{LeaveCriticalSection(cs);}__except(EXCEPTION_EXECUTE_HANDLER){ok=false;g_labFault.store(true);}}
     return ok;
@@ -63,11 +63,11 @@ bool LabPublishWorld(const worldlab::WorldPacket& packet){
 
 bool LabPublishDrop(std::uint32_t actor,std::uint32_t item,std::uint32_t& handle){
     std::uintptr_t owner=0;std::uint32_t stamp=0;
-    if(!SafeRead(g_exeBase+0x06453D40,owner)||!owner||!SafeRead(g_exeBase+0x06703448,stamp)||
+    if(!SafeRead(g_exeBase+0x06579180,owner)||!owner||!SafeRead(g_exeBase+0x06828E58,stamp)||
        !LabQueueBound(owner+0x8C0+0x40,20))return false;
     const worldlab::DropPacket packet{0,actor,0,item,stamp};
     using Insert=void*(__fastcall*)(void*,std::uint32_t*,const worldlab::DropPacket*);
-    const auto insert=reinterpret_cast<Insert>(g_exeBase+0x014F06F0);
+    const auto insert=reinterpret_cast<Insert>(g_exeBase+0x01547CC0);
     __try{insert(reinterpret_cast<void*>(owner+0x8C0),&handle,&packet);return true;}
     __except(EXCEPTION_EXECUTE_HANDLER){g_labFault.store(true);return false;}
 }

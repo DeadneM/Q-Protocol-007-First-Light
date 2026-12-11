@@ -49,7 +49,7 @@ QpAutoSpawnFinalizationHook PROC
     je original_world_throw
     add rsp, 0C0h
     ; Same native placement completion as the ordinary non-throw branch.
-    ; The game's original [rax+1B0] call reads the +188 method instead.
+    ; The game's original [rax+1B8] call reads the +190 method instead.
     ; Return to the original CALL instruction, preserving native unwind/return.
     ; No object/vtable is written and no pickup is published here.
     lea rax, [rax-28h]

@@ -11,9 +11,9 @@ PUBLIC QpLtkObserveHook
 .code
 
 QpGameplayHook PROC
-    ; Replay the exact October-2026 final epilogue that was replaced by
-    ; the 13-byte absolute jump at EXE+0x194D891.
-    add rsp, 100h
+    ; Replay the exact December-2026 final epilogue that was replaced by
+    ; the 13-byte absolute jump at EXE+0x19865FE.
+    add rsp, 0D0h
     pop r15
     pop r14
     pop r13
@@ -36,21 +36,21 @@ QpGameplayHook PROC
 QpGameplayHook ENDP
 
 QpLtkObserveHook PROC
-    ; At EXE+0x191A6D8, DL already contains the game's native
+    ; At EXE+0x19EAADA, R9B already contains the game's native
     ; License To Kill decision for this evaluation.
     ; Store 1 = OFF, 2 = ON without disturbing the surrounding code.
     push rax
-    movzx eax, dl
+    movzx eax, r9b
     inc eax
     mov dword ptr [g_qpLtkObservedPacked], eax
     pop rax
 
-    ; Replay the exact 13 bytes before the original conditional jump.
-    mov rdi, qword ptr [r11+06F0h]
-    and r8, qword ptr [rdi+rax*8]
-    test dl, dl
+    ; Replay the exact 10 bytes before the original conditional jump.
+    mov rdi, qword ptr [rdx+r8*8]
+    and rdi, rax
+    test r9b, r9b
 
-    ; The original bytes ended in: je EXE+0x191A763.
+    ; The original bytes ended in: je EXE+0x19EAB7C.
     jz ltk_false_path
     jmp qword ptr [g_qpLtkObserveTrueTarget]
 

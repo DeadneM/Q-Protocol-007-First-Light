@@ -25,9 +25,9 @@ constexpr EntityReference source{0x30001000,0x100000006}, output{0x50000000,0x10
 const Ticket first{1,1,1,{1,2,3}}, second{2,1,1,{1,2,3}};
 static Memory Good() {
     Memory m;
-    m.Put<std::uintptr_t>(base+0x05CF8750,0x10000000);
+    m.Put<std::uintptr_t>(base+0x05E1A248,0x10000000);
     m.Put<std::uint32_t>(0x10000018,1);
-    m.Put(source.pointer+0x120,fixtureRid);
+    m.Put(source.pointer+0x128,fixtureRid);
     m.Put(spawner+0x38,SpawnBatch{recordAddress,recordAddress+56,recordAddress+56});
     m.Put(recordAddress,SpawnRecord{UINT64_MAX,{},source,0,0});
     return m;
@@ -69,9 +69,9 @@ int main() {
     Require(!ledger.Observe(m,base,~0u,source.pointer,output,current,700),"stale player observation rejected");
     changed=current;changed.observedAt=5200;
     Require(!ledger.Observe(m,base,~0u,source.pointer,output,changed,5200),"expired ownership rejected even for fresh player");
-    m.Put(source.pointer+0x120,fixtureRid+1);
+    m.Put(source.pointer+0x128,fixtureRid+1);
     Require(!ledger.Observe(m,base,~0u,source.pointer,output,current,120),"changed source resource rejected");
-    m.Put(source.pointer+0x120,fixtureRid);m.Put<std::uint32_t>(0x10000018,2);
+    m.Put(source.pointer+0x128,fixtureRid);m.Put<std::uint32_t>(0x10000018,2);
     Require(!ledger.Observe(m,base,~0u,source.pointer,output,current,120),"reused source generation rejected");
     m.Put<std::uint32_t>(0x10000018,1);
     Require(!ledger.Observe(m,base,~0u,source.pointer,EntityReference{output.pointer,output.key+1},current,120),"wrong created incarnation rejected");

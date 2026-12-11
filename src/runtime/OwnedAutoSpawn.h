@@ -49,7 +49,7 @@ public:
                 entry.token.source.pointer != source || (entry.observed && entry.created != created)) continue;
             std::uint64_t rid = 0;
             if (!LiveEntity(read, base, mask, entry.token.source) ||
-                !read(source + 0x120, rid) || rid != entry.rid) continue;
+                !read(source + 0x128, rid) || rid != entry.rid) continue;
             SpawnBatch live{};
             if (!read(entry.spawner + 0x38, live) || live.begin != entry.token.batch.begin ||
                 live.capacity != entry.token.batch.capacity || entry.token.record < live.begin ||

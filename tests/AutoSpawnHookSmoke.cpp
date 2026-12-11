@@ -28,8 +28,8 @@ static std::uint64_t Placement(void* source,const EntityReference* reference) {
     ++placement;return 0x5678;
 }
 int main() {
-    vtable[0x188/8]=reinterpret_cast<std::uintptr_t>(&Placement);
-    vtable[0x1B0/8]=reinterpret_cast<std::uintptr_t>(&Original);
+    vtable[0x190/8]=reinterpret_cast<std::uintptr_t>(&Placement);
+    vtable[0x1B8/8]=reinterpret_cast<std::uintptr_t>(&Original);
     Require(InvokeAutoSpawnHookSmoke(&object,&item)==0x1234,"unowned call returns via original native instruction");
     Require(ordinary==1 && placement==0 && observer==1,"unowned world operation called exactly once");
     owned=true;

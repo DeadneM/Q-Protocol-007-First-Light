@@ -2,8 +2,8 @@
 #include <string>
 
 namespace qp::updates {
-inline constexpr int Build = 45;
-inline constexpr char Version[] = "v0.9.9-beta.2";
+inline constexpr int Build = 46;
+inline constexpr char Version[] = "v0.9.9-beta.3";
 struct Status {
     bool busy = false, available = false, queued = false, checkedBeta = false;
     int build = 0;
