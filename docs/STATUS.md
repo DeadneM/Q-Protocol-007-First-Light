@@ -1,3 +1,7 @@
+## 2026-12-11 — game 1.4 port
+
+Beta.3/build 46 targets exact Steam 27254960 executable. Static PE/byte/pointer and source delta checks pass; native ABI CPU tests and full build in CI. No game validation or installation. See DEC2026_GAME_UPDATE_REMAP.md.
+
 ## 2026-12-04 — native weapon lab beta.2
 
 Experimental G1/G2 spawn and D1/D2 drop implementations built and published: v0.9.9-beta.2, full CI 47422919066, publication 47423324184, both successful. Public package and actual beta updater verified against the saved supported EXE. Stable v0.9.8 remains the accepted base. Explicit arming and one-shot native requests only; no install or gameplay result claimed. See V099_NATIVE_WEAPON_LAB.md.

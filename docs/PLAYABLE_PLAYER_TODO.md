@@ -1,3 +1,9 @@
+## 2026-12-11 — 1.4 update acceptance
+
+- Ported reviewed native RVAs, source resource field, event queues and hook replay; no compatibility bypass.
+- TODO after full CI: story/Tac Sim readiness, initial AUTO and death/reload, F3/F4/Q-Pistol silenced, F1 ON/OFF, then G1/G2/D1/D2 separately.
+- Keep stable v0.9.8 and beta.2 backup; preserve INI/bindings. No runtime improvement claimed from static checks.
+
 ## 2026-12-04 — native test candidates
 
 - Implemented G1/G2 world placement candidates and D1/D2 native drop candidates, explicitly armed, no automatic retry.

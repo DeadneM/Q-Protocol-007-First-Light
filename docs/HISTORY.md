@@ -1,3 +1,7 @@
+## 2026-12-11 — Steam 27254960 / 1.4 native remap
+
+New game binary requires material event/vtable/source-layout and hook ABI changes, not a timestamp-only update. Exact native checks retained and refreshed; CPU execution tests added for gameplay/LTK replay. Menu/controller/default configuration and established gameplay logic retained. See DEC2026_GAME_UPDATE_REMAP.md; gameplay validation pending.
+
 ## 2026-12-04 — native weapon lab
 
 Found the concrete world-event reader/consumer and corrected the equipped-lookup ID domain. Added isolated G1/G2 creation and D1/D2 drop requests, exact additional preimages, separate ownership ledger and CPU tests. These are native experiments, not user-validated gameplay. See V099_NATIVE_WEAPON_LAB.md.

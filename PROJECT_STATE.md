@@ -1,3 +1,7 @@
+## 2026-12-11 — 1.4 remap beta.3 in CI
+
+Game 1.4.0.0/Steam 27254960 executable saved and matched to the installed EXE: f1fea9ff7bb4f5b8e374e688b24a66cab4655e4acdc3c86bca4205e4b0c2106b. Port isolated in experiment/v0.9.9-dec2026-remap. Native event layouts, dynamic source RID and virtual slots, LTK instruction/register ABI and gameplay epilogue adapted; original compatibility checks refreshed, not bypassed. Private PE audit: 46 byte-range checks and eight pointer links pass. Full build/game acceptance pending; no installation. See [December contract](docs/DEC2026_GAME_UPDATE_REMAP.md). Stable accepted v0.9.8 and experimental beta.2 artifacts retained.
+
 ## 2026-12-04 — native weapon lab beta.2 published for testing
 
 The maintainer requests concrete alternative spawn/drop trials. G1/G2 create an owned candidate and publish world placement; D1 requests world transfer of the equipped instance; D2 submits an isolated HumanDrop request with an explicit missing-unequip caveat. Equipped lookup now uses character+200 for inventory+E0 and separately checks runtime-player membership. Native calls are gated, one-shot and isolated from accepted grants/AUTO. See [method contract](docs/V099_NATIVE_WEAPON_LAB.md). Build 47422919066 and prerelease publication 47423324184 succeeded, source c6f4fc7. Public two-binary ZIP, tag, actual updater discovery/download/extraction/channel behavior checked against the saved supported EXE. No gameplay validation or installation. See evidence/v0.9.9-beta.2-verification.json.
