@@ -5,7 +5,7 @@
 using qp::runtime::EntityReference;
 extern "C" { std::uintptr_t g_qpAutoSpawnCallTarget=0; }
 extern "C" std::uint64_t InvokeAutoSpawnHookSmoke(void*,const EntityReference*);
-static std::array<std::uintptr_t,0x1B8/8> vtable{};
+static std::array<std::uintptr_t,0x1C0/8> vtable{};
 static std::uintptr_t object=reinterpret_cast<std::uintptr_t>(vtable.data());
 static const EntityReference item{0x12345678,0x90000000A};
 static bool owned=false;
