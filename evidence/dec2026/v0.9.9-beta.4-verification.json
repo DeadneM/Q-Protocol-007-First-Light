@@ -1,0 +1,62 @@
+{
+  "build": 48,
+  "status": "experimental; not game-validated",
+  "files": {
+    "dxgi.dll": {
+      "size": 138240,
+      "sha256": "80d4530865cf072b9a86b68035eca4382437c0eec3f07afaa8a54c95a0f2ec00"
+    },
+    "QProtocol.asi": {
+      "size": 1154048,
+      "sha256": "14657695df618e8e63e7b8442449f953913aaa5eb497d4152693ff936987537a"
+    }
+  },
+  "package": "Q-Protocol_v0.9.9-beta.4.zip",
+  "size": 649712,
+  "sha256": "45430f0f546917c278462c6434e50eb2e50dc593b4d544ef2d878b399636758f",
+  "source": "b5048bf4e35a08712b1fe0e086ccafbaefde4e6a",
+  "baseValidated": "6e795d12a2ca4183dca5a69d49cebd2a9bc0954f",
+  "previousExperimental": "38d6d57274ad08f83fbc8dad520b85a9e83b4f55",
+  "sourceRepairCandidate": "003124aafac9728d247a51e3c3db8a4d9ada3055",
+  "branch": "experiment/v0.9.9-dec2026-remap",
+  "build_run": 48817896600,
+  "publish_run": 48818659305,
+  "tag": "v0.9.9-beta.4",
+  "prerelease": true,
+  "installed": false,
+  "game_started": false,
+  "gameplay_validated": false,
+  "supported_exe": "1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25",
+  "game_version": "1.4.0.0",
+  "steam_build": "27297822",
+  "checks": {
+    "private_exact_pe_guards": 48,
+    "private_pointer_links": 8,
+    "actual_gameplay_ltk_x64_cpu": 28,
+    "actual_auto_x64_cpu": 11,
+    "native_source_bindings": 15,
+    "native_player_read": 14,
+    "playable_runtime_mailbox": 56,
+    "native_inventory": 43,
+    "owned_auto": 21,
+    "world_lab": 13,
+    "controller_edges": true,
+    "menu_and_personal_ini_roundtrip": true,
+    "updater_transactions": 19,
+    "public_zip_crc_amd64_root_files_sha256": true,
+    "tag_matches_frozen_build_source": true,
+    "compatible_beta_discovery": true,
+    "public_download_and_private_extract": true,
+    "current_build_not_reoffered": true,
+    "stable_channel_excludes_beta": true,
+    "preceding_14_exe_excludes_this_beta": true,
+    "november_exe_excludes_this_beta": true,
+    "stable_latest": "v0.9.8"
+  },
+  "limits": [
+    "No new-patch gameplay receipt yet.",
+    "Beta.3 F1/menu user feedback belongs to the preceding executable.",
+    "Existing beta.3 disables before updater/menu on the newest EXE; initial install requires direct pair replacement.",
+    "G1/G2/D1/D2 and controller integration remain experimental; D2 prior unequip still unresolved."
+  ]
+}
