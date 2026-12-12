@@ -1,3 +1,11 @@
+## 2026-12-12 — beta.4 build 48 published and installation verified
+
+CONSTRUIT / CONTROLE / EXPERIMENTAL, not gameplay validated. Accepted behavior base remains v0.9.8. Candidate source b5048bf4e35a08712b1fe0e086ccafbaefde4e6a, branch experiment/v0.9.9-dec2026-remap. Full build 48817896600 and publication 48818659305 succeeded. Public package and actual updater download/extraction verified; stable Latest remains v0.9.8. Two-file root ZIP: 649712 bytes, SHA-256 45430f0f546917c278462c6434e50eb2e50dc593b4d544ef2d878b399636758f.
+
+Installation receipt and independent installed hashes confirm build 48 on Steam 27297822 / EXE 1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25. Personal INI remains byte-identical. Existing beta.3 ZIP supplies rollback; no additional mod/config backup was made. No game launch by the agent. Existing journal belongs to beta.3, not beta.4.
+
+Next test: load a controllable mission without F3/F4 and observe AUTO; if absent, press F3 once and report received weapons, including silenced Q-Pistol. Then check F4 and F1/menu. Story and Tac Sim remain separate gameplay checks. Native creation/session/AUTO logic and compatibility gates preserved; lab G1/G2/D1/D2 remains experimental. See evidence/dec2026/v0.9.9-beta.4-verification.json.
+
 ## 2026-12-11 — second 1.4 executable
 
 Steam 27297822 replaces the EXE without changing its 1.4.0.0 file-version string. Preserved EXE-only comparison, strictly matched instructions/type identities, refreshed exact compatibility guards and retained beta.4 source-binding repair. No blanket offset shift, disabled gate or premature runtime acceptance.
@@ -571,3 +579,4 @@ Le mainteneur valide beta.4 (« c'est parfait ») et demande explicitement la pr
 Release stable non-prerelease et GitHub Latest vérifiées. ZIP de 605184 octets, SHA-256 `4131518134a3f2512fd1f760cf66973b0004b03903c931721c768700bc4359e9`, deux binaires AMD64 à la racine, manifeste et empreintes contrôlés. Le vrai updater découvre et vérifie la stable depuis beta.4 sur les deux canaux, puis ne la repropose pas au build courant. [Preuves de publication](../evidence/v0.9.8-verification.json). Pas d'installation locale ni de lancement du jeu lors de cette promotion.
 
 Après publication, ajout au [TODO cumulatif](PLAYABLE_PLAYER_TODO.md) des armes au sol devant Bond, d'une touche pour lâcher une arme et des keybinds manette. Aucune de ces fonctions nouvelles n'entre dans la stable actuelle.
+

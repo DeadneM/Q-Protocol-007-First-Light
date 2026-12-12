@@ -27,3 +27,12 @@ La compilation candidate build 47 pour Steam 27254960 avait réussi, mais n'a é
 Le portage additionnel compare les instructions en n'autorisant que les déplacements RIP et les cibles de branches/appels relatifs, avec identité RTTI et références réfléchies contrôlées. L'intégralité de la fonction gameplay correspondante, et pas seulement un épilogue commun, est recoupée. Les adresses des hooks, des singletons, des types et des registres sont révisées ; aucun nouveau changement de structure, de registre d'argument ou de pile n'est établi dans les trajets concernés. Les rejouages ASM, le lecteur de sources, les sessions/AUTO et le reste de l'interface sont conservés.
 
 Audit privé sur l'EXE exact : 48 contrôles de plages, huit liens de pointeurs et les instructions de forçage LTK passent. Voir `evidence/dec2026/native-map-1.4.27297822.json`, `tools/verify_dec2026_hotfix_scope.py` et `tools/verify_dec2026_executable.py`. La validation en jeu doit reprendre sur cette nouvelle empreinte : les confirmations antérieures F1/menu ne constituent pas une acceptation de ce nouveau patch.
+
+## 2026-12-12 — beta.4 build 48 published and installation verified
+
+CONSTRUIT / CONTROLE / EXPERIMENTAL, not gameplay validated. Accepted behavior base remains v0.9.8. Candidate source b5048bf4e35a08712b1fe0e086ccafbaefde4e6a, branch experiment/v0.9.9-dec2026-remap. Full build 48817896600 and publication 48818659305 succeeded. Public package and actual updater download/extraction verified; stable Latest remains v0.9.8. Two-file root ZIP: 649712 bytes, SHA-256 45430f0f546917c278462c6434e50eb2e50dc593b4d544ef2d878b399636758f.
+
+Installation receipt and independent installed hashes confirm build 48 on Steam 27297822 / EXE 1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25. Personal INI remains byte-identical. Existing beta.3 ZIP supplies rollback; no additional mod/config backup was made. No game launch by the agent. Existing journal belongs to beta.3, not beta.4.
+
+Next test: load a controllable mission without F3/F4 and observe AUTO; if absent, press F3 once and report received weapons, including silenced Q-Pistol. Then check F4 and F1/menu. Story and Tac Sim remain separate gameplay checks. Native creation/session/AUTO logic and compatibility gates preserved; lab G1/G2/D1/D2 remains experimental. See evidence/dec2026/v0.9.9-beta.4-verification.json.
+

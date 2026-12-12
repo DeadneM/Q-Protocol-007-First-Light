@@ -23,7 +23,7 @@
   "publish_run": 48818659305,
   "tag": "v0.9.9-beta.4",
   "prerelease": true,
-  "installed": false,
+  "installed": true,
   "game_started": false,
   "gameplay_validated": false,
   "supported_exe": "1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25",
@@ -58,5 +58,13 @@
     "Beta.3 F1/menu user feedback belongs to the preceding executable.",
     "Existing beta.3 disables before updater/menu on the newest EXE; initial install requires direct pair replacement.",
     "G1/G2/D1/D2 and controller integration remain experimental; D2 prior unequip still unresolved."
-  ]
+  ],
+  "installation": {
+    "runtime_log": "existing beta.3 log; no beta.4 gameplay receipt yet",
+    "game_launched_by_agent": false,
+    "independent_hash_verification_date": "2026-12-12",
+    "rollback": "existing beta.3 ZIP; no new mod/config backup",
+    "personal_ini_unchanged": true,
+    "pair_matches_release": true
+  }
 }
