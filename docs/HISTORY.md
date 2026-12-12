@@ -1,3 +1,13 @@
+## 2026-12-12 — beta.5 built, checked, published and installed
+
+CONSTRUIT / CONTROLE / EXPERIMENTAL, not validated in game. Full CI 49001052944 and publication 49001345648 succeeded, frozen source a9d09856740412fcf9e0344e3180e3c4d1e2306d. The revised 19 source-interface CPU checks and remaining complete pipeline passed. Exact supported-EXE guards and RTTI checked privately. Public tag/ZIP/manifest and actual beta updater discovery/download/extraction verified; current build not reoffered, stable channel and preceding EXEs exclude this candidate. Stable Latest remains v0.9.8.
+
+Two-file root ZIP: 649851 bytes, SHA-256 95970f2844948b64cf1a70941fa74179465873aab07d174147a151b59960a9e3. Installed build49 while game closed; independent binary, personal INI and EXE hashes passed. INI byte-identical; rollback uses existing beta.4 ZIP, no new mod/config backup. No game launch by agent. Menu-reopen failure remains unproven: toggle-request and scan-duration logging added, renderer/input behavior retained.
+
+Next controlled test: enter a playable mission without F3/F4 and observe AUTO, then F3 once if absent; check actual three weapons including silenced Q-Pistol. Open, close, reopen the menu with its configured key. Preserve the journal and compare linked graphs, native receipts, scan timing and toggle traces; validate story and Tac Sim separately. See evidence/dec2026/v0.9.9-beta.5-verification.json.
+
+Download: https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/v0.9.9-beta.5/Q-Protocol_v0.9.9-beta.5.zip
+
 ## 2026-12-12 — beta.4 weapon failure confirmed; beta.5 interface correction
 
 User rejects beta.4: very slow, menu no longer reappeared, weapons absent. Actual beta.4/build48 log accepts the EXE, reports PLAYER PLAYABLE, starts AUTO, but still finds zero linked graphs. A bounded read-only live snapshot found 42 source bindings, all with valid generations; 41 cache pointers identify the secondary ZDynamicGameplaySpawnerItemEntryEntity interface (vtable 0x02F9A350), not its primary vtable 0x02F9A180. The remaining entry is humanoid and must remain excluded. Exact-EXE RTTI confirms the same weapon type/hierarchy with complete-object offset 0xA8 for the cached interface, zero for the primary object. Beta.4 incorrectly compared these two distinct vtables; its test fixture reproduced the mistaken identity.

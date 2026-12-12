@@ -66,5 +66,11 @@
     "rollback": "existing beta.3 ZIP; no new mod/config backup",
     "personal_ini_unchanged": true,
     "pair_matches_release": true
+  },
+  "runtime_feedback": {
+    "date": "2026-12-12",
+    "status": "rejected: weapons absent, menu no longer reappeared",
+    "build48_log": "playable player, AUTO starts, 41 RID entries / 42 spawners / zero linked graphs",
+    "replaced_by": "v0.9.9-beta.5"
   }
 }
