@@ -1,4 +1,4 @@
-name: Q Protocol 27297822 source repair v0.9.9-beta.4 TEST
+name: Q Protocol 27297822 source repair v0.9.9-beta.5 TEST
 on:
   push:
     branches: [experiment/v0.9.9-dec2026-remap]
@@ -10,8 +10,8 @@ jobs:
   build:
     runs-on: windows-latest
     env:
-      QP_BUILD: '48'
-      QP_ARTIFACT: Q-Protocol_v0.9.9-beta.4
+      QP_BUILD: '49'
+      QP_ARTIFACT: Q-Protocol_v0.9.9-beta.5
 
     steps:
       - name: Check out repository
@@ -302,6 +302,7 @@ jobs:
           python tools/verify_dec2026_executable.py
           if ($LASTEXITCODE -ne 0) { throw "Reviewed 1.4 map audit failed" }
           python tools/verify_dec2026_hotfix_scope.py
+          python tools/verify_dec2026_source_interface.py
           if ($LASTEXITCODE -ne 0) { throw "Scope audit failed" }
 
       - name: Test native player read contract and shared playable session
@@ -317,7 +318,7 @@ jobs:
           if errorlevel 1 exit /b 1
 
       - name: Test owned native creation and inventory read contracts
-        if: env.QP_BUILD == '48'
+        if: env.QP_BUILD == '49'
         shell: cmd
         run: |
           cl /nologo /std:c++20 /O2 /EHsc /W4 /WX /MT tests\NativeInventoryTests.cpp /Fe:dist\NativeInventoryTests.exe
@@ -326,7 +327,7 @@ jobs:
           if errorlevel 1 exit /b 1
 
       - name: Check owned AUTO completion and actual x64 routing
-        if: env.QP_BUILD == '48'
+        if: env.QP_BUILD == '49'
         shell: cmd
         run: |
           cl /nologo /std:c++20 /O2 /EHsc /W4 /WX /MT tests\OwnedAutoSpawnTests.cpp /Fe:dist\OwnedAutoSpawnTests.exe
@@ -586,7 +587,7 @@ jobs:
       - name: Package candidate binaries
         shell: pwsh
         run: |
-          python tools/package_a35.py 48 Q-Protocol_v0.9.9-beta.4
+          python tools/package_a35.py 49 Q-Protocol_v0.9.9-beta.5
           if ($LASTEXITCODE -ne 0) { throw "Package verification failed" }
 
       - name: Upload candidate
@@ -595,6 +596,6 @@ jobs:
           name: ${{ env.QP_ARTIFACT }}
           path: |
             dist/${{ env.QP_ARTIFACT }}.zip
-            dist/A48-package-checks.json
+            dist/A49-package-checks.json
           if-no-files-found: error
 

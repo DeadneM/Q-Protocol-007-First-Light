@@ -5205,6 +5205,7 @@ bool OverlayPump(bool playerReady) {
                 std::memory_order_acquire);
 
         toggled = true;
+        Log("[OVERLAY] Toggle requested: next=%d rendererDisabled=%d key=%d", next ? 1 : 0, g_sessionRendererDisabled.load(std::memory_order_acquire) ? 1 : 0, toggleVk);
 
         if (next &&
             g_sessionRendererDisabled.load(

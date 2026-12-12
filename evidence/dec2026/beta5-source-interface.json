@@ -1,0 +1,23 @@
+{
+  "status": "beta.4 rejected for weapons; beta.5 experimental correction",
+  "exeSha256": "1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25",
+  "runtimeBuild": 48,
+  "spawners": 42,
+  "sourceEntries": 42,
+  "cachedTypes": {
+    ".?AVZDynamicGameplaySpawnerItemEntryEntity@@": 41,
+    ".?AVZDynamicGameplaySpawnerHumanoidEntryEntity@@": 1
+  },
+  "generationMatched": 42,
+  "cachedWeaponInterfaceVtableRva": "0x02F9A350",
+  "primaryWeaponVtableRva": "0x02F9A180",
+  "rttiCompleteObjectOffset": "0xA8",
+  "rttiIdentity": "same exact type descriptor and hierarchy; private exact-PE check passed",
+  "beta4Error": "compared secondary cached interface vtable to primary complete-object vtable; rejected all weapon entries",
+  "menuUserReport": "menu no longer reappeared; exact cause unresolved",
+  "limits": [
+    "Read-only live snapshot; no native calls or writes.",
+    "Second snapshot could not run because game had closed.",
+    "No beta.5 in-game receipt; interface conversion follows exact RTTI and requires both vtables at runtime."
+  ]
+}

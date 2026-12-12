@@ -825,6 +825,7 @@ bool IsReadableProtection(DWORD protect) {
 }
 
 bool BuildGraphIndex() {
+    const auto scanStartedAt = GetTickCount64();
     g_graphs.clear();
 
     const std::uintptr_t itemVtable = g_exeBase + kItemEntryVtableRva;
@@ -1054,6 +1055,7 @@ bool BuildGraphIndex() {
         }
     }
 
+    Log("[GRAPH] Scan completed in %llu ms, linked=%zu.", GetTickCount64()-scanStartedAt, g_graphs.size());
     return !g_graphs.empty();
 }
 

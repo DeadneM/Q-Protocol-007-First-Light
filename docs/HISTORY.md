@@ -1,3 +1,11 @@
+## 2026-12-12 — beta.4 weapon failure confirmed; beta.5 interface correction
+
+User rejects beta.4: very slow, menu no longer reappeared, weapons absent. Actual beta.4/build48 log accepts the EXE, reports PLAYER PLAYABLE, starts AUTO, but still finds zero linked graphs. A bounded read-only live snapshot found 42 source bindings, all with valid generations; 41 cache pointers identify the secondary ZDynamicGameplaySpawnerItemEntryEntity interface (vtable 0x02F9A350), not its primary vtable 0x02F9A180. The remaining entry is humanoid and must remain excluded. Exact-EXE RTTI confirms the same weapon type/hierarchy with complete-object offset 0xA8 for the cached interface, zero for the primary object. Beta.4 incorrectly compared these two distinct vtables; its test fixture reproduced the mistaken identity.
+
+Beta.5/build49 normalizes only the supported weapon interface to its complete object, requiring both exact vtables plus generation and coherent rereads. No raw-reference fallback, changed RID, forced readiness, native call redesign or bypass. Tests now model separate primary/interface pointers and reject humanoid, wrong/absent cache, primary-as-interface, stale generation and mutation. Native grant/AUTO/player/render/input/updater/INI behavior preserved. Added scan-duration and overlay-toggle-request logging only: menu failure remains unresolved, not claimed fixed. No game restart by the agent. See evidence/dec2026/beta5-source-interface.json and tools/verify_dec2026_source_interface.py.
+
+Goal: restore graph linking and actual AUTO/F3/F4 receipt on Steam27297822; criterion is physical weapon receipt, not discovery alone. Build status: implementation ready for CI, EXPERIMENTAL, not validated. Accepted behavior base remains v0.9.8 on old game; beta.4 retained as rejected experimental evidence. Two-file root ZIP, no personal INI overwrite. Next: full CI/package checks, then controlled story/Tac Sim and menu reopen trials.
+
 ## 2026-12-12 — beta.4 build 48 published and installation verified
 
 CONSTRUIT / CONTROLE / EXPERIMENTAL, not gameplay validated. Accepted behavior base remains v0.9.8. Candidate source b5048bf4e35a08712b1fe0e086ccafbaefde4e6a, branch experiment/v0.9.9-dec2026-remap. Full build 48817896600 and publication 48818659305 succeeded. Public package and actual updater download/extraction verified; stable Latest remains v0.9.8. Two-file root ZIP: 649712 bytes, SHA-256 45430f0f546917c278462c6434e50eb2e50dc593b4d544ef2d878b399636758f.
@@ -579,4 +587,3 @@ Le mainteneur valide beta.4 (« c'est parfait ») et demande explicitement la pr
 Release stable non-prerelease et GitHub Latest vérifiées. ZIP de 605184 octets, SHA-256 `4131518134a3f2512fd1f760cf66973b0004b03903c931721c768700bc4359e9`, deux binaires AMD64 à la racine, manifeste et empreintes contrôlés. Le vrai updater découvre et vérifie la stable depuis beta.4 sur les deux canaux, puis ne la repropose pas au build courant. [Preuves de publication](../evidence/v0.9.8-verification.json). Pas d'installation locale ni de lancement du jeu lors de cette promotion.
 
 Après publication, ajout au [TODO cumulatif](PLAYABLE_PLAYER_TODO.md) des armes au sol devant Bond, d'une touche pour lâcher une arme et des keybinds manette. Aucune de ces fonctions nouvelles n'entre dans la stable actuelle.
-
