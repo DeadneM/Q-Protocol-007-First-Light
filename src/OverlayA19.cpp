@@ -12,6 +12,7 @@
 #include "imgui.h"
 #include "ExperimentalControls.h"
 #include "WorldLab.h"
+#include "runtime/OverlayFence.h"
 #include "backends/imgui_impl_dx12.h"
 #include "backends/imgui_impl_win32.h"
 
@@ -174,6 +175,7 @@ ID3D12GraphicsCommandList* g_commandList = nullptr;
 ID3D12Fence* g_fence = nullptr;
 HANDLE g_fenceEvent = nullptr;
 UINT64 g_nextFenceValue = 0;
+bool g_overlayFenceDeferred = false; // Protected by g_renderMutex.
 UINT g_rtvDescriptorSize = 0;
 DXGI_FORMAT g_backBufferFormat = DXGI_FORMAT_UNKNOWN;
 std::vector<FrameContext> g_frames;
@@ -3384,6 +3386,7 @@ bool SynchronizeOverlayGpu(
 }
 
 void ReleaseDx12Resources() {
+    g_overlayFenceDeferred = false;
     for (auto& frame :
          g_frames) {
 
@@ -4263,29 +4266,26 @@ void RenderOverlayFrameLocked(
     FrameContext& frame =
         g_frames[index];
 
-    if (!WaitForFenceValue(
-            frame.fenceValue,
-            1500,
-            "Render.FrameFence")) {
-
-        // Do not bury device loss under the synthetic 0x800705B4 timeout.
-        const auto reasonStage = static_cast<OverlayStage>(
-            g_stage.load(std::memory_order_acquire));
-        const HRESULT lastHr = static_cast<HRESULT>(
-            g_lastOverlayHr.load(std::memory_order_acquire));
-
-        DisableOverlayRendering(
-            reasonStage == OverlayStage::DeviceLost
-                ? OverlayStage::DeviceLost
-                : lastHr == HRESULT_FROM_WIN32(ERROR_TIMEOUT)
-                    ? OverlayStage::FenceTimeout
-                    : OverlayStage::RenderFailed,
-            reasonStage == OverlayStage::DeviceLost
-                ? "Render.FrameFence.DEVICE_LOST"
-                : "Render.FrameFence.FENCE_WAIT",
-            FAILED(lastHr) ? lastHr
-                : HRESULT_FROM_WIN32(ERROR_TIMEOUT));
+    const UINT64 completed = g_fence->GetCompletedValue();
+    const auto fenceState = runtime::PollOverlayFence(frame.fenceValue, g_nextFenceValue, completed);
+    if (fenceState == runtime::OverlayFenceState::DeviceLost) {
+        const HRESULT removal = g_device ? g_device->GetDeviceRemovedReason() : DXGI_ERROR_DEVICE_REMOVED;
+        DisableOverlayRendering(OverlayStage::DeviceLost, "Render.FrameFence.DEVICE_LOST",
+            FAILED(removal) ? removal : DXGI_ERROR_DEVICE_REMOVED);
         return;
+    }
+    if (fenceState == runtime::OverlayFenceState::Pending) {
+        // Never block Present or recycle an allocator/upload buffer still in flight.
+        if (!g_overlayFenceDeferred) {
+            Log("[OVERLAY] GPU busy; defer menu frame without blocking Present (required=%llu completed=%llu).",
+                g_nextFenceValue, completed);
+        }
+        g_overlayFenceDeferred = true;
+        return;
+    }
+    if (g_overlayFenceDeferred) {
+        Log("[OVERLAY] GPU caught up; menu rendering resumed (completed=%llu).", completed);
+        g_overlayFenceDeferred = false;
     }
 
     frame.fenceValue = 0;

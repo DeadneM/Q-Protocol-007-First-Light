@@ -1,3 +1,15 @@
+## 2026-12-13 — beta.5 weapons accepted in this test; beta.6 menu fence correction
+
+User reports only the menu remains broken and requests new weapons in the lists. Actual beta.5 log now has 40 linked graphs and three confirmed AUTO inventory receipts, including silenced Q-Pistol; preserve this delivery implementation. This is session/profile evidence, not acceptance of every mission, ammo quantity or experimental lab method. Initial graph scan took 2297 ms; later scan 47 ms.
+
+Menu failure is demonstrated independently: verified presenting DIRECT queue, successful initialization and initial submitted frames; Render.FrameFence waits 1500 ms for fence9 while completed8, then permanently disables the renderer. Later toggle requests arrive but are refused because rendererDisabled=1. No device-loss sentinel is recorded. Beta.6/build50 polls instead of waiting inside Present: pending GPU work skips the menu frame and returns to original Present, preserving progress and allowing a later frame to recover. Device removal, signal/reset failures and resize/shutdown safety remain guarded. The poll requires completion of all previous overlay submissions, protecting both command allocator and the independent ImGui upload-buffer ring when visibility/backbuffer selection skips frames. Native backend, queue selection, gameplay/source/AUTO/input/updater/default INI remain unchanged.
+
+Goal: open/close/reopen menu after sustained rendering without permanent timeout disable, while AUTO/manual behavior remains intact. CPU state sequence and real software D3D12 DIRECT-queue tests cover pending dependency, no resource reset while pending, later completion/reuse and device-loss classification. CI/WARP do not validate the user's physical GPU or in-game reopening.
+
+Separate catalog task: current snapshot contains 40 RIDs, one uncatalogued. The current public TEMP table leaves its name empty; local resource references point to G2 glasses/outfit/gadget definitions, not a firearm identity. Do not invent a weapon label or inject it into weapon roles. Asked maintainer for new in-game weapon names; additions remain pending that identity evidence. Existing 31 firearms/10 runtime entries, personal bindings/profiles and defaults preserved.
+
+Status: beta.5 is the runtime reference for this correction; stable v0.9.8 remains separate. beta.6 IMPLEMENTED / EXPERIMENTAL, full CI pending. No new installation or game launch yet. See evidence/dec2026/beta5-menu-runtime.json.
+
 ## 2026-12-12 — beta.5 built, checked, published and installed
 
 CONSTRUIT / CONTROLE / EXPERIMENTAL, not validated in game. Full CI 49001052944 and publication 49001345648 succeeded, frozen source a9d09856740412fcf9e0344e3180e3c4d1e2306d. The revised 19 source-interface CPU checks and remaining complete pipeline passed. Exact supported-EXE guards and RTTI checked privately. Public tag/ZIP/manifest and actual beta updater discovery/download/extraction verified; current build not reoffered, stable channel and preceding EXEs exclude this candidate. Stable Latest remains v0.9.8.
