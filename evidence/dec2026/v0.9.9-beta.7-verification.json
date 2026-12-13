@@ -1,0 +1,75 @@
+{
+  "build": 51,
+  "status": "experimental; not game-validated",
+  "files": {
+    "dxgi.dll": {
+      "size": 138240,
+      "sha256": "f27775454842404d42580a904d275fd69735690e5eb8a7ad63ec82cde6e16925"
+    },
+    "QProtocol.asi": {
+      "size": 1158144,
+      "sha256": "acf384a525eb923e3bdf342ce7726e985fb3baa7fa38ba068bd618bc1fd82edd"
+    }
+  },
+  "package": "Q-Protocol_v0.9.9-beta.7.zip",
+  "size": 651712,
+  "sha256": "70c028d27e75f2e8ec8680d30075cd566219dcc29ac0ad5bb54fe45a4b058bb4",
+  "source": "56aca25579c43c9168253334620f12355463a329",
+  "build_run": 49113398676,
+  "tag": "v0.9.9-beta.7",
+  "supported_exe": "1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25",
+  "installed": true,
+  "game_started": false,
+  "gameplay_validated": false,
+  "publish_run": 49113734791,
+  "prerelease": true,
+  "base_runtime": "beta.5/beta.6 successful gameplay; beta.6 menu intermittent",
+  "changes": [
+    "per-backbuffer allocator/upload buffer ownership",
+    "bounded pending diagnostics",
+    "18 resource-backed experimental entries in existing Runtime Discovery",
+    "explicit read-only discovery refresh"
+  ],
+  "preserved": "native grant/source/AUTO/player/ASM/guards/profiles/default INI/hotkeys/queue binding/validated ImGui layout",
+  "checks": {
+    "overlay_per_slot_cpu": 23,
+    "actual_imgui_backend_slot_selection_cpu": 17,
+    "native_d3d12_software_queue": "passed",
+    "native_source_bindings": 19,
+    "gameplay_ltk_actual_x64_cpu": 28,
+    "auto_actual_x64_cpu": 11,
+    "native_player": 14,
+    "playable_runtime": 56,
+    "native_inventory": 43,
+    "owned_auto": 21,
+    "world_lab": 13,
+    "controller_edges": true,
+    "menu_layout_and_discovery_shared_request_routing": true,
+    "personal_ini_byte_preserving_reuse": true,
+    "updater_transactions": 19,
+    "private_exact_pe_guards": 48,
+    "private_pointer_links": 8,
+    "experimental_resource_ids_verified": 18,
+    "new_exe_candidate_literal_hits": 0,
+    "known_catalog_controls_with_new_exe_hits": 0,
+    "public_zip_crc_root_amd64_sha256": true,
+    "packaged_version_string": true,
+    "compatible_beta_discovery": true,
+    "actual_public_download_extract": true,
+    "current_build_not_reoffered": true,
+    "stable_channel_excludes_beta": true,
+    "preceding_executables_excluded": true,
+    "tag_matches_frozen_source": true,
+    "stable_latest": "v0.9.8"
+  },
+  "limits": [
+    "No beta.7 physical-GPU/in-game smoothness acceptance yet.",
+    "Frame-generation setting unknown; no game settings modified.",
+    "Resource-backed candidate ID is not a proven active scene source or delivered item.",
+    "No golden-SMG label assigned without evidence; user requested experimental IDs for testing."
+  ],
+  "personal_ini_unchanged": true,
+  "independent_installed_hashes_pass": true,
+  "extra_mod_or_config_backups_created": false,
+  "rollback": "existing verified beta.6 ZIP"
+}
