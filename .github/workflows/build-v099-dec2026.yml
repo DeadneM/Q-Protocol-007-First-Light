@@ -1,4 +1,4 @@
-name: Q Protocol 27297822 source repair v0.9.9-beta.6 TEST
+name: Q Protocol 27297822 menu fence correction v0.9.9-beta.6 TEST
 on:
   push:
     branches: [experiment/v0.9.9-dec2026-remap]

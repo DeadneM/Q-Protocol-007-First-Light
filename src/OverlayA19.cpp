@@ -13,7 +13,6 @@
 #include "ExperimentalControls.h"
 #include "WorldLab.h"
 #include "runtime/OverlayFence.h"
-#include "AdditionalWeapons.h"
 #include "backends/imgui_impl_dx12.h"
 #include "backends/imgui_impl_win32.h"
 
@@ -776,21 +775,6 @@ void LoadWeaponCatalog() {
         p += line.size() + 1;
     }
 
-    // Built-in additions are available with an existing INI; never rewrite it on load.
-    for (const auto& addition : kAdditionalWeapons) {
-        const bool present = std::any_of(g_weapons.begin(), g_weapons.end(), [&](const WeaponEntry& entry) {
-            return _stricmp(entry.alias.c_str(), addition.alias) == 0 || entry.rid == addition.rid;
-        });
-        if (present) continue; // Personal alias/RID definitions remain authoritative.
-        const auto alias = Utf8ToWide(addition.alias);
-        WeaponEntry entry{};
-        entry.alias = addition.alias; entry.displayName = addition.display; entry.rid = addition.rid;
-        entry.role = WideToUtf8(ReadIniW(L"WeaponRole", alias.c_str(), Utf8ToWide(addition.role).c_str()));
-        entry.status = WideToUtf8(ReadIniW(L"WeaponValidation", alias.c_str(), L"Experimental"));
-        if (!IsKnownStatus(entry.status)) entry.status = "Experimental";
-        g_weapons.push_back(std::move(entry));
-    }
-
     std::sort(
         g_weapons.begin(),
         g_weapons.end(),
@@ -1017,26 +1001,7 @@ void SaveWeaponStatuses() {
     }
 }
 
-void SaveAdditionalWeaponCatalog() {
-    // Only the explicit Save action persists additions needed by the unchanged core alias resolver.
-    for (const auto& addition : kAdditionalWeapons) {
-        const auto entry = std::find_if(g_weapons.begin(), g_weapons.end(), [&](const WeaponEntry& weapon) {
-            return weapon.alias == addition.alias && weapon.rid == addition.rid;
-        });
-        if (entry == g_weapons.end()) continue;
-        const auto alias = Utf8ToWide(addition.alias);
-        if (ReadIniW(L"WeaponCatalog", alias.c_str(), L"").empty()) {
-            wchar_t rid[17]{};
-            swprintf_s(rid, L"%016llX", static_cast<unsigned long long>(addition.rid));
-            WriteIniW(L"WeaponCatalog", alias.c_str(), rid);
-        }
-        if (ReadIniW(L"WeaponRole", alias.c_str(), L"").empty())
-            WriteIniW(L"WeaponRole", alias.c_str(), Utf8ToWide(entry->role));
-    }
-}
-
 void SaveUiToIni() {
-    SaveAdditionalWeaponCatalog();
     WriteIniW(
         L"Overlay",
         L"ToggleKey",
