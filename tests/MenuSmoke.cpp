@@ -39,6 +39,32 @@ int main() {
         ImGui::DestroyContext();
     }
     if(read()!=personal) return 6;
+    // Exercise catalog expansion against an OLD personal INI, not just a fresh package.
+    qp::LoadWeaponCatalog();
+    for(const auto& addition:qp::kAdditionalWeapons){
+        const auto* weapon=qp::FindWeapon(addition.alias);
+        if(!weapon || weapon->rid!=addition.rid || weapon->status!="Experimental" || weapon->role!=addition.role)return 12;
+        qp::g_showExperimentalLoadout=false;if(qp::LoadoutWeaponVisible(*weapon))return 13;
+        qp::g_showExperimentalLoadout=true;if(!qp::LoadoutWeaponVisible(*weapon))return 14;
+    }
+    if(read()!=personal)return 15; // Loading the expanded list cannot migrate personal settings.
+    const auto oldProfile=qp::ReadIniW(L"AutoLoadout",L"TwoHanded",L"");
+    const auto oldPistol=qp::ReadIniW(L"WeaponCatalog",L"QPistolSilenced",L"");
+    qp::SaveAdditionalWeaponCatalog();
+    if(qp::ReadIniW(L"WeaponCatalog",L"M4",L"")!=L"015304861E109A77" ||
+       qp::ReadIniW(L"AutoLoadout",L"TwoHanded",L"")!=oldProfile ||
+       qp::ReadIniW(L"WeaponCatalog",L"QPistolSilenced",L"")!=oldPistol)return 16;
+    qp::WriteIniW(L"WeaponCatalog",L"M4",L"016886A4B599391C");
+    qp::WriteIniW(L"WeaponRole",L"M4",L"OneHanded");
+    qp::WriteIniW(L"WeaponValidation",L"M4",L"Not Working");
+    qp::LoadWeaponCatalog();qp::SaveAdditionalWeaponCatalog();
+    const auto* custom=qp::FindWeapon("M4");
+    if(!custom || custom->rid!=0x016886A4B599391C || custom->role!="OneHanded" || custom->status!="Not Working")return 17;
+    if(qp::ReadIniW(L"WeaponCatalog",L"M4",L"")!=L"016886A4B599391C")return 18;
+    WritePrivateProfileStringW(L"WeaponCatalog",L"MP5",nullptr,ini.wstring().c_str());
+    qp::WriteIniW(L"WeaponCatalog",L"MyMP5",L"010AAD2C2C623375");
+    qp::LoadWeaponCatalog();qp::SaveAdditionalWeaponCatalog();
+    if(qp::FindWeapon("MP5") || !qp::FindWeapon("MyMP5"))return 19;
     qp::experimental::Load(ini.wstring());
     if(qp::experimental::enabled) return 8;
     {std::lock_guard<std::mutex> lock(qp::experimental::settingsMutex);
@@ -50,6 +76,6 @@ int main() {
     if(!qp::experimental::enabled || binding.button!=0x1000 || binding.modifier!=0x100 || !binding.chord) return 10;
     if(read().find("personal settings retained")==std::string::npos) return 11;
     fs::remove_all(dir);
-    printf("Menu/bootstrap smoke PASS: 3 viewport sizes, real Updates/Experimental tabs, default INI creation, byte-preserving reuse and controller settings roundtrip. No game or network.\n");
+    printf("Menu/bootstrap smoke PASS: 3 viewport sizes, real Updates/Experimental tabs, default INI creation, byte-preserving reuse, additive firearm catalog with personal overrides and controller settings roundtrip. No game or network.\n");
     return 0;
 }

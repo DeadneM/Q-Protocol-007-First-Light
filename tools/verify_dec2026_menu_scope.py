@@ -18,8 +18,18 @@ old=subprocess.check_output(['git','show',f'{BASE}:src/OverlayA19.cpp'],encoding
 a=old.index('    if (!WaitForFenceValue(\n            frame.fenceValue,');b=old.index('    frame.fenceValue = 0;',a)
 c=src.index('    const UINT64 completed = g_fence->GetCompletedValue();',src.index('void RenderOverlayFrameLocked('));d=src.index('    frame.fenceValue = 0;',c)
 rest=src[:c]+old[a:b]+src[d:]
-for line in ['#include "runtime/OverlayFence.h"','bool g_overlayFenceDeferred = false; // Protected by g_renderMutex.','    g_overlayFenceDeferred = false;']:
+for line in ['#include "runtime/OverlayFence.h"','#include "AdditionalWeapons.h"','bool g_overlayFenceDeferred = false; // Protected by g_renderMutex.','    g_overlayFenceDeferred = false;']:
     rest=rest.replace(line+'\n','')
-assert rest==old,'Changes outside reviewed render gate'
+a=rest.index('    // Built-in additions are available');b=rest.index('    std::sort(',a);rest=rest[:a]+rest[b:]
+a=rest.index('void SaveAdditionalWeaponCatalog()');b=rest.index('void SaveUiToIni()',a);rest=rest[:a]+rest[b:]
+rest=rest.replace('    SaveAdditionalWeaponCatalog();\n','')
+assert rest==old,'Changes outside reviewed render gate and additive catalog'
+import json,re
+records=json.loads(Path('evidence/dec2026/additional-firearms.json').read_text())['entries']
+header=Path('src/AdditionalWeapons.h').read_text()
+for row in records:
+    assert row['pathHashMatches'] and row['presentAsTEMP'] and not row['patchDeletions']
+    assert row['rid'] in header and row['alias'] in header
+assert len(records)==5 and len(re.findall(r'0x[0-9A-F]{16}',header))==5
 assert 'Build = 50' in Path('src/Updates.h').read_text() and 'v0.9.9-beta.6' in Path('src/Updates.h').read_text()
-print('Menu scope PASS: nonblocking render fence only; beta.5 weapon/source/player/AUTO/ASM/queue/input/backend/updater/INI preserved.')
+print('Menu scope PASS: nonblocking render fence and five additive experimental catalog entries; beta.5 weapon/source/player/AUTO/ASM/queue/input/backend/updater/INI preserved.')

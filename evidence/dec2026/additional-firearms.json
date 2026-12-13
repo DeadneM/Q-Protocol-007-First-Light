@@ -1,0 +1,82 @@
+{
+  "reference": {
+    "repository": "glacier-modding/Bond-Hashes",
+    "TEMPBlob": "199afcc928575519e7c7cbd7f8a3fe72b67b92a6",
+    "sha256": "b5c3da5c87830fece8740a775cd845603e3cfa9eea53fbaa7ffaf1062f0d45a5"
+  },
+  "entries": [
+    {
+      "alias": "M4",
+      "rid": "015304861E109A77",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_m4.entitytemplate].entitytemplate",
+      "pathHashMatches": true,
+      "occurrences": [
+        {
+          "package": "chunk1.rpkg",
+          "type": "TEMP"
+        }
+      ],
+      "patchDeletions": [],
+      "presentAsTEMP": true
+    },
+    {
+      "alias": "MP5",
+      "rid": "010AAD2C2C623375",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_mp5.entitytemplate].entitytemplate",
+      "pathHashMatches": true,
+      "occurrences": [
+        {
+          "package": "chunk0.rpkg",
+          "type": "TEMP"
+        }
+      ],
+      "patchDeletions": [],
+      "presentAsTEMP": true
+    },
+    {
+      "alias": "WaltherPPK",
+      "rid": "0182A15783338B5B",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_waltherppk.entitytemplate].entitytemplate",
+      "pathHashMatches": true,
+      "occurrences": [
+        {
+          "package": "chunk0.rpkg",
+          "type": "TEMP"
+        }
+      ],
+      "patchDeletions": [],
+      "presentAsTEMP": true
+    },
+    {
+      "alias": "GreenwaySniperRifle",
+      "rid": "011626F3D0A25FF4",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_sniperrifle_greenway_a.entitytemplate].entitytemplate",
+      "pathHashMatches": true,
+      "occurrences": [
+        {
+          "package": "chunk1.rpkg",
+          "type": "TEMP"
+        }
+      ],
+      "patchDeletions": [],
+      "presentAsTEMP": true
+    },
+    {
+      "alias": "ServicePistolSilenced",
+      "rid": "016A44AC4E5C4F53",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_servicepistol_silenced.entitytemplate].entitytemplate",
+      "pathHashMatches": true,
+      "occurrences": [
+        {
+          "package": "chunk0.rpkg",
+          "type": "TEMP"
+        }
+      ],
+      "patchDeletions": [],
+      "presentAsTEMP": true
+    }
+  ],
+  "status": "Experimental; exact resource identity/presence checked, native graph availability and weapon receipt not tested",
+  "roles": "M4/MP5/Greenway sniper TwoHanded, WaltherPPK/ServicePistolSilenced OneHanded; existing definitions preserved",
+  "scope": "generic named additional templates only; mission/locked/boss/attachment variants excluded"
+}
