@@ -19,3 +19,5 @@ Test: open the menu, leave it visible, close/reopen it several times, then repea
 ## Requested weapons
 
 BurstPistol already maps to the exact three-round burst firearm template. AssaultRiflePirate is the existing AK47 candidate; keep its established RID without guessing a second entry. The golden SMG still lacks proven identity as a distinct weapon versus appearance, and the maintainer cannot equip it for a targeted comparison. It remains a cumulative TODO; no guessed ID is shipped. Five additional generic firearm resource identities were audited and retained in evidence/dec2026/additional-firearms.json, but their unvalidated catalog prototype was excluded from this release. They do not replace the golden-SMG request.
+
+Full CI 49095628457 and publication 49095902619 passed. Public package/updater checks and independent installed hashes passed; personal INI byte-identical. Installed for testing, not yet accepted in game.

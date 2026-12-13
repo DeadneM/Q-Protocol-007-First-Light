@@ -78,5 +78,7 @@
   ],
   "status": "Experimental; exact resource identity/presence checked, native graph availability and weapon receipt not tested",
   "roles": "M4/MP5/Greenway sniper TwoHanded, WaltherPPK/ServicePistolSilenced OneHanded; existing definitions preserved",
-  "scope": "generic named additional templates only; mission/locked/boss/attachment variants excluded"
+  "scope": "generic named additional templates only; mission/locked/boss/attachment variants excluded",
+  "shipped_in_beta6": false,
+  "reason": "Maintainer requested golden SMG; these resource-only generic candidates do not identify it and were excluded."
 }
