@@ -13,6 +13,7 @@
 #include "ExperimentalControls.h"
 #include "WorldLab.h"
 #include "runtime/OverlayFence.h"
+#include "ExperimentalWeaponCandidates.h"
 #include "backends/imgui_impl_dx12.h"
 #include "backends/imgui_impl_win32.h"
 
@@ -38,6 +39,7 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(
 extern "C" HRESULT ImGui_ImplDX12_QP_GetLastHRESULT();
 extern "C" const char* ImGui_ImplDX12_QP_GetLastStage();
 extern "C" void ImGui_ImplDX12_QP_ClearLastError();
+extern "C" bool ImGui_ImplDX12_QP_SelectFrame(UINT index);
 
 namespace qp {
 
@@ -175,7 +177,8 @@ ID3D12GraphicsCommandList* g_commandList = nullptr;
 ID3D12Fence* g_fence = nullptr;
 HANDLE g_fenceEvent = nullptr;
 UINT64 g_nextFenceValue = 0;
-bool g_overlayFenceDeferred = false; // Protected by g_renderMutex.
+UINT64 g_overlayNextFenceReportAt = 0; // Protected by g_renderMutex.
+UINT64 g_overlayDeferredFrames = 0;
 UINT g_rtvDescriptorSize = 0;
 DXGI_FORMAT g_backBufferFormat = DXGI_FORMAT_UNKNOWN;
 std::vector<FrameContext> g_frames;
@@ -209,6 +212,8 @@ char g_weaponSearch[96]{};
 std::string g_spawnMessage;
 
 std::mutex g_runtimeRidMutex;
+std::atomic<bool> g_discoveryRefreshRequested{false};
+bool g_showExperimentalResourceIds = true;
 std::vector<std::uint64_t> g_currentRuntimeRids;
 std::vector<std::uint64_t> g_sessionRuntimeRids;
 std::uint64_t g_selectedDiscoveryRid = 0;
@@ -844,6 +849,13 @@ void LoadRuntimeCatalog() {
         }
 
         p += line.size() + 1;
+    }
+
+    for (const auto& candidate : kExperimentalWeaponCandidates) {
+        const bool present = std::any_of(g_runtimeCatalog.begin(), g_runtimeCatalog.end(), [&](const RuntimeEntry& item) {
+            return item.rid == candidate.rid || _stricmp(item.alias.c_str(), candidate.alias) == 0;
+        });
+        if (!present) g_runtimeCatalog.push_back({candidate.alias, candidate.label, "Weapon / TEST", candidate.rid});
     }
 
     std::sort(
@@ -1719,6 +1731,15 @@ bool QueueOverlaySpawn(
     return false;
 }
 
+bool QueueDiscoveryTest(std::uint64_t rid, const std::string& label,
+    const std::vector<std::uint64_t>& current) {
+    if (IsExperimentalWeaponCandidate(rid) && !IsCurrentRuntimeRid(rid, current)) {
+        g_spawnMessage = "No active source here. Refresh discovery or try another level.";
+        return false;
+    }
+    return QueueOverlaySpawn(rid, label);
+}
+
 void DrawRuntimeDiscoveryTab() {
     std::vector<std::uint64_t> current;
     std::vector<std::uint64_t> session;
@@ -1744,6 +1765,16 @@ void DrawRuntimeDiscoveryTab() {
         }
     }
 
+    ImGui::Checkbox("Show experimental resource IDs", &g_showExperimentalResourceIds);
+    ImGui::SameLine();
+    if (ImGui::Button("Refresh current-level discovery"))
+        g_discoveryRefreshRequested.store(true, std::memory_order_release);
+    if (g_showExperimentalResourceIds) {
+        for (const auto& candidate : kExperimentalWeaponCandidates) {
+            if (!IsCataloguedRid(candidate.rid)) runtimeItems.push_back(candidate.rid);
+        }
+    }
+
     std::sort(
         runtimeItems.begin(),
         runtimeItems.end());
@@ -1761,6 +1792,7 @@ void DrawRuntimeDiscoveryTab() {
     for (const std::uint64_t rid :
          runtimeItems) {
 
+        if (std::find(session.begin(), session.end(), rid) == session.end()) continue;
         if (FindRuntimeEntryByRid(rid)) {
             ++knownSession;
         } else {
@@ -1801,9 +1833,9 @@ void DrawRuntimeDiscoveryTab() {
     ImGui::Spacing();
 
     ImGui::TextWrapped(
-        "Runtime Discovery identifies known non-firearm ItemEntry/Spawner "
-        "graphs while keeping unknown RIDs visible for further mapping. "
-        "Gadgets and throwables remain outside WeaponCatalog.");
+        "Live discovery and experimental resource IDs use the existing item-source path. "
+        "Resource-only candidates need an active source in this level before testing. "
+        "They are not added to your automatic loadout; unknown live IDs stay visible.");
 
     ImGui::Spacing();
 
@@ -1906,7 +1938,7 @@ void DrawRuntimeDiscoveryTab() {
             } else {
 
                 ImGui::TextDisabled(
-                    "Seen earlier");
+                    IsExperimentalWeaponCandidate(rid) ? "Not loaded here" : "Seen earlier");
             }
 
             ImGui::TableNextColumn();
@@ -1918,7 +1950,7 @@ void DrawRuntimeDiscoveryTab() {
                         0.70f,
                         1.0f,
                         1.0f),
-                    "Identified");
+                    IsExperimentalWeaponCandidate(rid) ? "Experimental" : "Identified");
             } else {
                 ImGui::TextColored(
                     ImVec4(
@@ -1992,9 +2024,9 @@ void DrawRuntimeDiscoveryTab() {
                 label = textRid;
             }
 
-            QueueOverlaySpawn(
+            QueueDiscoveryTest(
                 g_selectedDiscoveryRid,
-                label);
+                label, current);
         }
 
         if (!g_spawnMessage.empty()) {
@@ -3386,7 +3418,8 @@ bool SynchronizeOverlayGpu(
 }
 
 void ReleaseDx12Resources() {
-    g_overlayFenceDeferred = false;
+    g_overlayNextFenceReportAt = 0;
+    g_overlayDeferredFrames = 0;
     for (auto& frame :
          g_frames) {
 
@@ -3641,11 +3674,12 @@ bool GuardedBuildUiFrame() {
 
 bool GuardedRenderDrawData(
     ImDrawData* drawData,
-    ID3D12GraphicsCommandList* commandList) {
+    ID3D12GraphicsCommandList* commandList, UINT frameIndex) {
 
     bool ok = false;
 
     __try {
+        if (!ImGui_ImplDX12_QP_SelectFrame(frameIndex)) return false;
         ImGui_ImplDX12_RenderDrawData(
             drawData,
             commandList);
@@ -4267,7 +4301,7 @@ void RenderOverlayFrameLocked(
         g_frames[index];
 
     const UINT64 completed = g_fence->GetCompletedValue();
-    const auto fenceState = runtime::PollOverlayFence(frame.fenceValue, g_nextFenceValue, completed);
+    const auto fenceState = runtime::PollOverlayFence(frame.fenceValue, completed);
     if (fenceState == runtime::OverlayFenceState::DeviceLost) {
         const HRESULT removal = g_device ? g_device->GetDeviceRemovedReason() : DXGI_ERROR_DEVICE_REMOVED;
         DisableOverlayRendering(OverlayStage::DeviceLost, "Render.FrameFence.DEVICE_LOST",
@@ -4275,17 +4309,14 @@ void RenderOverlayFrameLocked(
         return;
     }
     if (fenceState == runtime::OverlayFenceState::Pending) {
-        // Never block Present or recycle an allocator/upload buffer still in flight.
-        if (!g_overlayFenceDeferred) {
-            Log("[OVERLAY] GPU busy; defer menu frame without blocking Present (required=%llu completed=%llu).",
-                g_nextFenceValue, completed);
+        ++g_overlayDeferredFrames;
+        const auto now = GetTickCount64();
+        if (now >= g_overlayNextFenceReportAt) {
+            Log("[OVERLAY] Frame slot %u still busy: required=%llu completed=%llu deferred=%llu.",
+                index, frame.fenceValue, completed, g_overlayDeferredFrames);
+            g_overlayNextFenceReportAt = now + 5000;
         }
-        g_overlayFenceDeferred = true;
-        return;
-    }
-    if (g_overlayFenceDeferred) {
-        Log("[OVERLAY] GPU caught up; menu rendering resumed (completed=%llu).", completed);
-        g_overlayFenceDeferred = false;
+        return; // Do not touch this slot's allocator or backend upload buffers.
     }
 
     frame.fenceValue = 0;
@@ -4397,7 +4428,7 @@ void RenderOverlayFrameLocked(
 
     if (!GuardedRenderDrawData(
             ImGui::GetDrawData(),
-            g_commandList)) {
+            g_commandList, index)) {
 
         const DWORD seh =
             g_lastOverlaySeh.load(
@@ -5311,6 +5342,10 @@ void OverlayPublishRuntimeWeaponRids(
             g_sessionRuntimeRids.begin(),
             g_sessionRuntimeRids.end());
     }
+}
+
+bool OverlayConsumeDiscoveryRefreshRequest() {
+    return g_discoveryRefreshRequested.exchange(false, std::memory_order_acq_rel);
 }
 
 bool OverlayIsVisible() {

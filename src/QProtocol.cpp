@@ -2049,6 +2049,13 @@ DWORD WINAPI WorkerThread(LPVOID) {
             Log("Overlay requested INI reload: runtime config refreshed.");
         }
 
+        if (OverlayConsumeDiscoveryRefreshRequest()) {
+            if (ready) {
+                BuildGraphIndex();
+                Log("[DISCOVERY] Explicit read-only current-level refresh completed.");
+            } else Log("[DISCOVERY] Refresh ignored: player not playable.");
+        }
+
         std::uint64_t overlayDisplayRid = 0;
         if (OverlayConsumeSpawnRequest(overlayDisplayRid)) {
             if (!ready) {

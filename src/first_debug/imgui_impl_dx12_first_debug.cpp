@@ -104,6 +104,19 @@ static ImGui_ImplDX12_Data* ImGui_ImplDX12_GetBackendData()
     return ImGui::GetCurrentContext() ? (ImGui_ImplDX12_Data*)ImGui::GetIO().BackendRendererUserData : nullptr;
 }
 
+// Host selects the same slot whose allocator fence was checked. This keeps the
+// backend upload ring safe across menu close/reopen and skipped backbuffers.
+extern "C" bool ImGui_ImplDX12_QP_SelectFrame(UINT index)
+{
+    ImGui_ImplDX12_Data* bd = ImGui_ImplDX12_GetBackendData();
+    if (!bd || index >= bd->numFramesInFlight) {
+        QpDx12SetError("SelectFrame.Index", E_INVALIDARG);
+        return false;
+    }
+    bd->frameIndex = index - 1; // RenderDrawData advances once before using the slot.
+    return true;
+}
+
 // Buffers used during the rendering of a frame
 struct ImGui_ImplDX12_RenderBuffers
 {

@@ -23,8 +23,8 @@ int main(){
     ID3D12CommandList* lists[]={list.Get()};queue->ExecuteCommandLists(1,lists);
     if(FAILED(queue->Signal(done.Get(),9))){dependency->Signal(1);return 4;}
     const auto started=GetTickCount64();
-    const auto pending=qp::runtime::PollOverlayFence(9,9,done->GetCompletedValue());
-    const auto skipped=qp::runtime::PollOverlayFence(0,9,done->GetCompletedValue());
+    const auto pending=qp::runtime::PollOverlayFence(9,done->GetCompletedValue());
+    const auto skipped=qp::runtime::PollOverlayFence(0,done->GetCompletedValue());
     const auto elapsed=GetTickCount64()-started;
     // Unblock before any failure exit, allowing all submitted GPU resources to retire.
     if(FAILED(dependency->Signal(1)))return 5;
@@ -32,8 +32,8 @@ int main(){
     const HRESULT hr=done->SetEventOnCompletion(9,event);
     const DWORD waited=SUCCEEDED(hr)?WaitForSingleObject(event,10000):WAIT_FAILED;CloseHandle(event);
     if(waited!=WAIT_OBJECT_0)return 7;
-    if(pending!=qp::runtime::OverlayFenceState::Pending||skipped!=pending||elapsed>100)return 8;
-    if(qp::runtime::PollOverlayFence(9,9,done->GetCompletedValue())!=qp::runtime::OverlayFenceState::Ready)return 9;
+    if(pending!=qp::runtime::OverlayFenceState::Pending||skipped!=qp::runtime::OverlayFenceState::Ready||elapsed>100)return 8;
+    if(qp::runtime::PollOverlayFence(9,done->GetCompletedValue())!=qp::runtime::OverlayFenceState::Ready)return 9;
     if(FAILED(allocator->Reset())||FAILED(list->Reset(allocator.Get(),nullptr))||FAILED(list->Close()))return 10;
-    std::printf("Overlay D3D12 WARP PASS: blocked DIRECT queue defers without wait; skipped backbuffer cannot reuse upload resources; completion recovers and allocator resets safely. No game.\n");
+    std::printf("Overlay D3D12 WARP PASS: blocked DIRECT queue defers without wait; alternate free slot stays available while in-flight slot stays protected; completion recovers and allocator resets safely. No game.\n");
 }

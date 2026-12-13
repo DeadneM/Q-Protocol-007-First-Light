@@ -1,0 +1,222 @@
+{
+  "referenceBlob": "199afcc928575519e7c7cbd7f8a3fe72b67b92a6",
+  "status": "Experimental resources, not delivered/validated weapons; scene source required",
+  "entries": [
+    {
+      "rid": "011CA48F0B5553C0",
+      "alias": "Experimental_ar_military_flashlight",
+      "label": "AR military flashlight",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_ar_military_flashlight.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk1.rpkg"
+      ]
+    },
+    {
+      "rid": "014366C6064DA8C2",
+      "alias": "Experimental_lightpistol_9mm_biometric",
+      "label": "lightpistol 9mm biometric",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_lightpistol_9mm_biometric.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk0.rpkg"
+      ]
+    },
+    {
+      "rid": "015304861E109A77",
+      "alias": "Experimental_m4",
+      "label": "M4",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_m4.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk1.rpkg"
+      ]
+    },
+    {
+      "rid": "01F5466F8377B1B3",
+      "alias": "Experimental_shotgun_compact_a_exodamien",
+      "label": "shotgun compact a ExoDamien",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_shotgun_compact_a_exodamien.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk1.rpkg"
+      ]
+    },
+    {
+      "rid": "01CF263F117AB2FD",
+      "alias": "Experimental_ar_military_a_airstrip",
+      "label": "AR military a airstrip",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_ar_military_a_airstrip.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk0.rpkg"
+      ]
+    },
+    {
+      "rid": "01735F33DDB3FBD8",
+      "alias": "Experimental_shotgun_pumpaction_a_redroom",
+      "label": "shotgun pumpaction a redroom",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_shotgun_pumpaction_a_redroom.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk0.rpkg"
+      ]
+    },
+    {
+      "rid": "016A44AC4E5C4F53",
+      "alias": "Experimental_servicepistol_silenced",
+      "label": "servicepistol silenced",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_servicepistol_silenced.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk0.rpkg"
+      ]
+    },
+    {
+      "rid": "010AAD2C2C623375",
+      "alias": "Experimental_mp5",
+      "label": "MP5",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_mp5.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk0.rpkg"
+      ]
+    },
+    {
+      "rid": "0182A15783338B5B",
+      "alias": "Experimental_waltherppk",
+      "label": "Walther PPK",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_waltherppk.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk0.rpkg"
+      ]
+    },
+    {
+      "rid": "01A17ECF31290483",
+      "alias": "Experimental_smg_fastfire_flashlight",
+      "label": "SMG fastfire flashlight",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_smg_fastfire_flashlight.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk1.rpkg"
+      ]
+    },
+    {
+      "rid": "011626F3D0A25FF4",
+      "alias": "Experimental_sniperrifle_greenway_a",
+      "label": "sniperrifle greenway a",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_sniperrifle_greenway_a.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk1.rpkg"
+      ]
+    },
+    {
+      "rid": "01DF27FB36B341E1",
+      "alias": "Experimental_ar_military_a_bossfight",
+      "label": "AR military a bossfight",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_ar_military_a_bossfight.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk1.rpkg"
+      ]
+    },
+    {
+      "rid": "016F9CFC376AFFED",
+      "alias": "Experimental_smg_fastfire_weaponlocked",
+      "label": "SMG fastfire weaponlocked",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_smg_fastfire_weaponlocked.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk0.rpkg"
+      ]
+    },
+    {
+      "rid": "01B13F8B4A47C4F7",
+      "alias": "Experimental_smg_fastfire_wl_flashlight",
+      "label": "SMG fastfire wl flashlight",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_smg_fastfire_wl_flashlight.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk0.rpkg"
+      ]
+    },
+    {
+      "rid": "01FDF05E4375462A",
+      "alias": "Experimental_waltherppk_flashlight_attachment_assasinbossfight",
+      "label": "Walther PPK flashlight attachment assasinbossfight",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_waltherppk_flashlight_attachment_assasinbossfight.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk1.rpkg"
+      ]
+    },
+    {
+      "rid": "01EEAE3EFDBB8A21",
+      "alias": "Experimental_shotgun_semiauto_flashlight",
+      "label": "shotgun semiauto flashlight",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_shotgun_semiauto_flashlight.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk1.rpkg"
+      ]
+    },
+    {
+      "rid": "01E02DD1C82DCBEA",
+      "alias": "Experimental_lightpistol_9mm_flashlight",
+      "label": "lightpistol 9mm flashlight",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_lightpistol_9mm_flashlight.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk1.rpkg"
+      ]
+    },
+    {
+      "rid": "01A03E16B1EDB522",
+      "alias": "Experimental_handcannon_assassin_nolaser",
+      "label": "handcannon assassin nolaser",
+      "path": "[assembly:/_knt/items/templates/firearms/firearms.template?/firearm_instance_handcannon_assassin_nolaser.entitytemplate].entitytemplate",
+      "presentAsTEMP": true,
+      "pathHashMatches": true,
+      "patchDeletions": [],
+      "packages": [
+        "chunk0.rpkg"
+      ]
+    }
+  ]
+}

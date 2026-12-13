@@ -36,9 +36,23 @@ int main() {
         // Also construct the real Updates tab without starting its worker.
         ImGui::NewFrame();ImGui::Begin("Updates test");qp::DrawUpdatesTab();ImGui::End();ImGui::Render();
         ImGui::NewFrame();ImGui::Begin("Experimental test");qp::DrawExperimentalTab();ImGui::End();ImGui::Render();
+        ImGui::NewFrame();ImGui::Begin("Runtime discovery test");qp::DrawRuntimeDiscoveryTab();ImGui::End();ImGui::Render();
         ImGui::DestroyContext();
     }
     if(read()!=personal) return 6;
+    qp::LoadWeaponCatalog();qp::LoadRuntimeCatalog();
+    for(const auto& candidate:qp::kExperimentalWeaponCandidates){
+        if(qp::IsCataloguedRid(candidate.rid) || !qp::FindRuntimeEntryByRid(candidate.rid))return 12;
+    }
+    qp::g_playerReady.store(true);qp::g_spawnRequest.store(0);
+    const auto candidate=qp::kExperimentalWeaponCandidates[0].rid;
+    if(qp::QueueDiscoveryTest(candidate,"CPU candidate",{}) || qp::g_spawnRequest.load()!=0)return 13;
+    if(!qp::QueueDiscoveryTest(candidate,"CPU candidate",{candidate}))return 14;
+    std::uint64_t request=0;
+    if(!qp::OverlayConsumeSpawnRequest(request) || request!=candidate)return 15;
+    qp::g_discoveryRefreshRequested.store(true);
+    if(!qp::OverlayConsumeDiscoveryRefreshRequest() || qp::OverlayConsumeDiscoveryRefreshRequest())return 16;
+    if(read()!=personal)return 17;
     qp::experimental::Load(ini.wstring());
     if(qp::experimental::enabled) return 8;
     {std::lock_guard<std::mutex> lock(qp::experimental::settingsMutex);
@@ -50,6 +64,6 @@ int main() {
     if(!qp::experimental::enabled || binding.button!=0x1000 || binding.modifier!=0x100 || !binding.chord) return 10;
     if(read().find("personal settings retained")==std::string::npos) return 11;
     fs::remove_all(dir);
-    printf("Menu/bootstrap smoke PASS: 3 viewport sizes, real Updates/Experimental tabs, default INI creation, byte-preserving reuse and controller settings roundtrip. No game or network.\n");
+    printf("Menu/bootstrap smoke PASS: 3 viewport sizes, real Updates/Experimental tabs, default INI creation, byte-preserving reuse, experimental discovery/shared request routing and controller settings roundtrip. No game or network.\n");
     return 0;
 }

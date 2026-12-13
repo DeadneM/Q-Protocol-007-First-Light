@@ -9,6 +9,7 @@ namespace qp {
 bool OverlayInitialize(const std::wstring& iniPath);
 bool OverlayPump(bool playerReady);
 bool OverlayConsumeReloadRequest();
+bool OverlayConsumeDiscoveryRefreshRequest();
 bool OverlayConsumeSpawnRequest(std::uint64_t& displayRid);
 unsigned OverlayConsumeControllerRequests();
 void OverlayPublishRuntimeWeaponRids(
