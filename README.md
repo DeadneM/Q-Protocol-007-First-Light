@@ -8,7 +8,7 @@
 
 # Q Protocol — 007 First Light
 
-Experimental branch: [v0.9.9-beta.5 source-interface correction for Steam 27297822 / game 1.4](docs/V099_BETA5_SOURCE_INTERFACE.md), built, checked and installed for testing. Beta.4 failed weapon linking and the maintainer reports the menu no longer reappeared; beta.5 corrects the demonstrated interface mismatch and adds menu/scan traces. Actual weapon receipt and menu reopening remain pending in game. G1/G2/D1/D2 lab and optional controller bindings retained. Stable accepted base remains v0.9.8.
+Experimental branch: [v0.9.9-beta.6 menu GPU-fence correction for Steam 27297822 / game 1.4](docs/V099_BETA6_MENU_FENCE.md). Beta.5 now has confirmed AUTO weapon receipts and the maintainer reports only the menu remains broken. Beta.6 defers busy GPU menu frames instead of blocking Present and disabling reopening; in-game acceptance remains pending. Weapon delivery, catalogs, profiles and personal INI are preserved. Golden SMG identity remains a separate TODO; no guessed weapon ID is added. Stable accepted base remains v0.9.8.
 
 Q Protocol is an unofficial PC gameplay patch for **007 First Light** built around a small set of game-native actions and a configurable in-game overlay.
 
