@@ -1,12 +1,10 @@
-## 2026-12-13 — additive firearm catalog prepared with menu correction
+## 2026-12-13 â€” catalog resource candidates and maintainer clarification
 
-Five additional generic named firearm TEMP resources are present locally and match their exact path hashes: M4, MP5, WaltherPPK, GreenwaySniperRifle, ServicePistolSilenced. All five have no recorded patch deletion in the inspected indexes. This proves resource identity/presence, not a loaded source graph or delivery. Exclude boss, weaponlocked, flashlight/attachment and entitytype-only variants. Do not present these as newly introduced by this patch or as the maintainer's unnamed requested guns without confirmation.
+Five extra generic firearm TEMP identities were audited locally (M4, MP5, WaltherPPK, GreenwaySniperRifle, ServicePistolSilenced); resource presence is not native graph availability or delivery. The maintainer subsequently identifies the actual requested addition as a golden submachine gun, with AK47 and burst pistol likely already listed. Prioritize this identity and avoid presenting unrelated resources as its replacement. All unvalidated catalog additions remain Experimental. See evidence/dec2026/additional-firearms.json.
 
-The menu now merges these entries into old personal INIs in memory, marked Experimental. Existing alias definitions, RID aliases, roles/statuses and profiles take precedence. No write on opening or loading. Only explicit Save persists missing catalog/role entries so the unchanged gameplay alias resolver can use selected additions after reload. Existing experimental-visibility default remains unchanged: Weapons catalog lists the entries; loadout/slot lists require Show Experimental. The packaged/default INI and gameplay core remain byte-identical to beta.5.
+The additive UI implementation loads entries without modifying the existing INI and retains personal aliases/RIDs/roles/statuses. Explicit Save persists missing catalog records for the unchanged native alias resolver. Menu test exercises old-INI preservation, filters and overrides. First beta.6 CI stopped at a Windows max macro collision in the new native queue smoke; the header now uses macro-safe numeric_limits syntax. Failed CI was not published or installed.
 
-Menu smoke tests cover loading an old INI without changing bytes, experimental filtering, explicit additive persistence, unchanged previous profile/catalog values, personal RID/role/status overrides and custom alias collisions. Five identity records are in evidence/dec2026/additional-firearms.json. First beta.6 CI stopped at a Windows max macro collision in the new native queue smoke test; fixed the self-contained header with macro-safe numeric_limits syntax. No artifact was published or installed from that failed run.
-
-## 2026-12-13 — beta.5 weapons accepted in this test; beta.6 menu fence correction
+## 2026-12-13 â€” beta.5 weapons accepted in this test; beta.6 menu fence correction
 
 User reports only the menu remains broken and requests new weapons in the lists. Actual beta.5 log now has 40 linked graphs and three confirmed AUTO inventory receipts, including silenced Q-Pistol; preserve this delivery implementation. This is session/profile evidence, not acceptance of every mission, ammo quantity or experimental lab method. Initial graph scan took 2297 ms; later scan 47 ms.
 
@@ -18,7 +16,7 @@ Separate catalog task: current snapshot contains 40 RIDs, one uncatalogued. The 
 
 Status: beta.5 is the runtime reference for this correction; stable v0.9.8 remains separate. beta.6 IMPLEMENTED / EXPERIMENTAL, full CI pending. No new installation or game launch yet. See evidence/dec2026/beta5-menu-runtime.json.
 
-## 2026-12-12 — beta.5 built, checked, published and installed
+## 2026-12-12 â€” beta.5 built, checked, published and installed
 
 CONSTRUIT / CONTROLE / EXPERIMENTAL, not validated in game. Full CI 49001052944 and publication 49001345648 succeeded, frozen source a9d09856740412fcf9e0344e3180e3c4d1e2306d. The revised 19 source-interface CPU checks and remaining complete pipeline passed. Exact supported-EXE guards and RTTI checked privately. Public tag/ZIP/manifest and actual beta updater discovery/download/extraction verified; current build not reoffered, stable channel and preceding EXEs exclude this candidate. Stable Latest remains v0.9.8.
 
@@ -28,7 +26,7 @@ Next controlled test: enter a playable mission without F3/F4 and observe AUTO, t
 
 Download: https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/v0.9.9-beta.5/Q-Protocol_v0.9.9-beta.5.zip
 
-## 2026-12-12 — beta.4 weapon failure confirmed; beta.5 interface correction
+## 2026-12-12 â€” beta.4 weapon failure confirmed; beta.5 interface correction
 
 User rejects beta.4: very slow, menu no longer reappeared, weapons absent. Actual beta.4/build48 log accepts the EXE, reports PLAYER PLAYABLE, starts AUTO, but still finds zero linked graphs. A bounded read-only live snapshot found 42 source bindings, all with valid generations; 41 cache pointers identify the secondary ZDynamicGameplaySpawnerItemEntryEntity interface (vtable 0x02F9A350), not its primary vtable 0x02F9A180. The remaining entry is humanoid and must remain excluded. Exact-EXE RTTI confirms the same weapon type/hierarchy with complete-object offset 0xA8 for the cached interface, zero for the primary object. Beta.4 incorrectly compared these two distinct vtables; its test fixture reproduced the mistaken identity.
 
@@ -36,7 +34,7 @@ Beta.5/build49 normalizes only the supported weapon interface to its complete ob
 
 Goal: restore graph linking and actual AUTO/F3/F4 receipt on Steam27297822; criterion is physical weapon receipt, not discovery alone. Build status: implementation ready for CI, EXPERIMENTAL, not validated. Accepted behavior base remains v0.9.8 on old game; beta.4 retained as rejected experimental evidence. Two-file root ZIP, no personal INI overwrite. Next: full CI/package checks, then controlled story/Tac Sim and menu reopen trials.
 
-## 2026-12-12 — beta.4 build 48 published and installation verified
+## 2026-12-12 â€” beta.4 build 48 published and installation verified
 
 CONSTRUIT / CONTROLE / EXPERIMENTAL, not gameplay validated. Accepted behavior base remains v0.9.8. Candidate source b5048bf4e35a08712b1fe0e086ccafbaefde4e6a, branch experiment/v0.9.9-dec2026-remap. Full build 48817896600 and publication 48818659305 succeeded. Public package and actual updater download/extraction verified; stable Latest remains v0.9.8. Two-file root ZIP: 649712 bytes, SHA-256 45430f0f546917c278462c6434e50eb2e50dc593b4d544ef2d878b399636758f.
 
@@ -44,23 +42,23 @@ Installation receipt and independent installed hashes confirm build 48 on Steam 
 
 Next test: load a controllable mission without F3/F4 and observe AUTO; if absent, press F3 once and report received weapons, including silenced Q-Pistol. Then check F4 and F1/menu. Story and Tac Sim remain separate gameplay checks. Native creation/session/AUTO logic and compatibility gates preserved; lab G1/G2/D1/D2 remains experimental. See evidence/dec2026/v0.9.9-beta.4-verification.json.
 
-## 2026-12-11 — next game update 27297822
+## 2026-12-11 â€” next game update 27297822
 
 Beta.4 build 48 targets the newly installed 1.4.0.0 EXE (SHA 1adc050b41b4...). It retains the source-binding correction and retargets reviewed native addresses only. Exact private PE checks pass; CI and gameplay acceptance pending. Candidate build 47 was not published/installed. See V099_BETA4_SOURCE_BINDINGS.md.
 
-## 2026-12-11 — beta.3 partial runtime result / beta.4 candidate
+## 2026-12-11 â€” beta.3 partial runtime result / beta.4 candidate
 
 F1/menu user-confirmed. Player availability seen in log; graph linking fails (0/41 RID entries, 42 spawners) before native spawn. Beta.4 repairs the 24-byte cached-source binding format, preserving existing native delivery paths. In CI, not game-validated. See V099_BETA4_SOURCE_BINDINGS.md.
 
-## 2026-12-11 — game 1.4 port
+## 2026-12-11 â€” game 1.4 port
 
 Beta.3/build 46 targets exact Steam 27254960 executable. Static PE/byte/pointer and source delta checks pass; native ABI CPU tests and full build passed (48746786889), prerelease v0.9.9-beta.3 published (48747408972). Public package and updater compatibility checks passed. No game validation or installation. See DEC2026_GAME_UPDATE_REMAP.md.
 
-## 2026-12-04 — native weapon lab beta.2
+## 2026-12-04 â€” native weapon lab beta.2
 
 Experimental G1/G2 spawn and D1/D2 drop implementations built and published: v0.9.9-beta.2, full CI 47422919066, publication 47423324184, both successful. Public package and actual beta updater verified against the saved supported EXE. Stable v0.9.8 remains the accepted base. Explicit arming and one-shot native requests only; no install or gameplay result claimed. See V099_NATIVE_WEAPON_LAB.md.
 
-## 2026-12-03 — Experimental integration candidate
+## 2026-12-03 â€” Experimental integration candidate
 
 Accepted runtime base remains v0.9.8. v0.9.9-beta.1 introduces controller routing; ground/drop native actions remain incomplete. See V099_INTEGRATION_TEST.md for exact implemented scope and manual tests. No installation or stable promotion.
 
@@ -174,7 +172,7 @@ See [A28 notebook](A28_NOV2026_NATIVE_REMAP.md).
 
 # Technical status
 
-## First Debug — A21 first-open D3D12 device loss (2026-10-11)
+## First Debug â€” A21 first-open D3D12 device loss (2026-10-11)
 
 - A user report contains successful A21 floating renderer initialization and first-frame submission, followed by `GetCompletedValue()==UINT64_MAX` (device removal), `GetDeviceRemovedReason()==0x887A002B` (`DXGI_ERROR_ACCESS_DENIED`), and a secondary `0x800705B4` frame-fence timeout.
 - Latest release **v0.9.6 A25** still uses the A21 backend. Most urgent source gap: DIRECT queue inferred by same-device and thread-local observation, not positively linked to the swapchain's creation queue.
@@ -185,24 +183,24 @@ See [A28 notebook](A28_NOV2026_NATIVE_REMAP.md).
 ## v0.9.6 public release: A25 + native DXGI (2026-10-10)
 
 - New public release v0.9.6 promoted from A25 per maintainer request, separate from historical v0.9.5.
-- Floating ImGui menu defaults to 1000×850 constrained to current work area, with the Save / Reload / Defaults footer outside scrollable tab contents.
+- Floating ImGui menu defaults to 1000Ã—850 constrained to current work area, with the Save / Reload / Defaults footer outside scrollable tab contents.
 - Native x64 custom DXGI proxy is included in the four-file root ZIP and loads the matching QProtocol.asi alongside it. Back up existing local DXGI/ReShade/Special K wrappers before replacing.
 - A24 gameplay, A23 adaptive 41-graph discovery, A22 mouse improvements, First Debug DX12 safety, weapon IDs and public QProtocol.ini are preserved.
 - GitHub Actions audits C++ source isolation, Windows DXGI exported functions/ordinals, actual CreateDXGIFactory1 forwarding, overlay/API imports and ZIP root layout.
 - v0.9.5 stays available for rollback; historical A23 crash root cause and wide GPU/Windows support are not proved by the build CI.
 - Details: `packaging/RELEASE_NOTES_A25.md`. F1 close-combat research remains paused.
 
-## v0.9.5 public release — A24
+## v0.9.5 public release â€” A24
 
 - User reports A24 appears to work in-game and requested publication.
 - Runtime A23 log confirms graph index restored to 41 linked graphs, 42 ItemEntries, 43 spawners, with F3/AUTO and multiple weapon spawns completed.
 - A21/A22 harden the overlay and mouse input; A23 repairs graph discovery around live player memory; A24 guards duplicate/burst requests (4 pending, 12 per rolling 30 seconds).
 - F1/F2/F3/AUTO semantics, weapon IDs and `QProtocol.ini` defaults retained.
 - Earlier A23 crash cause remains unproven, and cross-hardware compatibility still requires field feedback.
-- `v0.9.4` is kept as the previous stable release. F1 close-combat research A20K–A20N remains paused.
+- `v0.9.4` is kept as the previous stable release. F1 close-combat research A20Kâ€“A20N remains paused.
 - See `packaging/RELEASE_NOTES_A24.md`.
 
-## A21 — archived overlay compatibility candidate (superseded by v0.9.5)
+## A21 â€” archived overlay compatibility candidate (superseded by v0.9.5)
 
 - F1 / close-combat research is paused.
 - Active branch: `dev/a21-overlay-compat`.
@@ -220,7 +218,7 @@ See [A28 notebook](A28_NOV2026_NATIVE_REMAP.md).
 - Public `v0.9.4` remains untouched.
 - Details: `A21_OVERLAY_COMPAT.md`.
 
-## First Debug — public overlay compatibility investigation (2026-10-09)
+## First Debug â€” public overlay compatibility investigation (2026-10-09)
 
 - Report: users encounter a game crash on **Insert** (first display of the DX12 overlay); initial log is from A20I v0.9.3.
 - Root cause unproven. Potential renderer first-frame initialization failure, swapchain mismatch, and unsafe DX12 resize/resource lifetime identified in source audit.
