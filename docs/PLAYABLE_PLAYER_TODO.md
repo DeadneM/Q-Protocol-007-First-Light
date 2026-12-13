@@ -1,8 +1,6 @@
-## 2026-12-13 — catalog resource candidates and maintainer clarification
+## 2026-12-13 — catalog candidates and golden SMG target
 
-Five extra generic firearm TEMP identities were audited locally (M4, MP5, WaltherPPK, GreenwaySniperRifle, ServicePistolSilenced); resource presence is not native graph availability or delivery. The maintainer subsequently identifies the actual requested addition as a golden submachine gun, with AK47 and burst pistol likely already listed. Prioritize this identity and avoid presenting unrelated resources as its replacement. All unvalidated catalog additions remain Experimental. See evidence/dec2026/additional-firearms.json.
-
-The additive UI implementation loads entries without modifying the existing INI and retains personal aliases/RIDs/roles/statuses. Explicit Save persists missing catalog records for the unchanged native alias resolver. Menu test exercises old-INI preservation, filters and overrides. First beta.6 CI stopped at a Windows max macro collision in the new native queue smoke; the header now uses macro-safe numeric_limits syntax. Failed CI was not published or installed.
+The maintainer identifies the requested addition as a golden submachine gun, with AK47 and burst pistol likely already listed. Prioritize that identity; do not present generic resource candidates as its replacement. Five extra named firearm TEMP resources were audited locally (M4, MP5, WaltherPPK, GreenwaySniperRifle, ServicePistolSilenced); identity/presence is not a loaded graph or delivery. New entries remain Experimental and are merged without overwriting personal aliases/RIDs/roles/statuses or writing on load. Only explicit Save persists missing catalog records. Menu tests cover old-INI preservation, filters and overrides. First beta.6 CI hit a Windows max macro collision; fixed using macro-safe numeric_limits syntax. Failed CI was not published/installed.
 
 ## 2026-12-13 — beta.5 weapons accepted in this test; beta.6 menu fence correction
 

@@ -1,4 +1,4 @@
-## 2026-12-13 � beta.5 weapons accepted in this test; beta.6 menu fence correction
+## 2026-12-13 — beta.5 weapons accepted in this test; beta.6 menu fence correction
 
 User reports only the menu remains broken and requests new weapons in the lists. Actual beta.5 log now has 40 linked graphs and three confirmed AUTO inventory receipts, including silenced Q-Pistol; preserve this delivery implementation. This is session/profile evidence, not acceptance of every mission, ammo quantity or experimental lab method. Initial graph scan took 2297 ms; later scan 47 ms.
 
@@ -9,4 +9,8 @@ Goal: open/close/reopen menu after sustained rendering without permanent timeout
 Separate catalog task: current snapshot contains 40 RIDs, one uncatalogued. The current public TEMP table leaves its name empty; local resource references point to G2 glasses/outfit/gadget definitions, not a firearm identity. Do not invent a weapon label or inject it into weapon roles. Asked maintainer for new in-game weapon names; additions remain pending that identity evidence. Existing 31 firearms/10 runtime entries, personal bindings/profiles and defaults preserved.
 
 Status: beta.5 is the runtime reference for this correction; stable v0.9.8 remains separate. beta.6 IMPLEMENTED / EXPERIMENTAL, full CI pending. No new installation or game launch yet. See evidence/dec2026/beta5-menu-runtime.json.
+
+## 2026-12-13 — catalog candidates and golden SMG target
+
+The maintainer identifies the requested addition as a golden submachine gun, with AK47 and burst pistol likely already listed. Prioritize that identity; do not present generic resource candidates as its replacement. Five extra named firearm TEMP resources were audited locally (M4, MP5, WaltherPPK, GreenwaySniperRifle, ServicePistolSilenced); identity/presence is not a loaded graph or delivery. New entries remain Experimental and are merged without overwriting personal aliases/RIDs/roles/statuses or writing on load. Only explicit Save persists missing catalog records. Menu tests cover old-INI preservation, filters and overrides. First beta.6 CI hit a Windows max macro collision; fixed using macro-safe numeric_limits syntax. Failed CI was not published/installed.
 
