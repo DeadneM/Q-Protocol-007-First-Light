@@ -1,0 +1,57 @@
+{
+  "build": 49,
+  "status": "experimental; not game-validated",
+  "files": {
+    "dxgi.dll": {
+      "size": 138240,
+      "sha256": "44611fd0cfd06c6feb3f6a96812399df09d5b5cb1b7290acce7b3f8447be3f21"
+    },
+    "QProtocol.asi": {
+      "size": 1154048,
+      "sha256": "f4e6ca09b770cce1c317602505290d9dfe4caf443f208e6ee1bf1a42dc4d79d5"
+    }
+  },
+  "package": "Q-Protocol_v0.9.9-beta.5.zip",
+  "size": 649851,
+  "sha256": "95970f2844948b64cf1a70941fa74179465873aab07d174147a151b59960a9e3",
+  "source": "a9d09856740412fcf9e0344e3180e3c4d1e2306d",
+  "build_run": 49001052944,
+  "tag": "v0.9.9-beta.5",
+  "supported_exe": "1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25",
+  "installed": true,
+  "game_started": false,
+  "gameplay_validated": false,
+  "publish_run": 49001345648,
+  "prerelease": true,
+  "personal_ini_unchanged": true,
+  "independent_installed_hashes_pass": true,
+  "extra_mod_or_config_backups_created": false,
+  "rollback": "existing verified beta.4 ZIP",
+  "checks": {
+    "source_binding_cpu": 19,
+    "gameplay_ltk_actual_x64_cpu": 28,
+    "auto_actual_x64_cpu": 11,
+    "native_player": 14,
+    "playable_runtime": 56,
+    "native_inventory": 43,
+    "owned_auto": 21,
+    "world_lab": 13,
+    "controller_edges": true,
+    "menu_fresh_ini_roundtrip": true,
+    "updater_transactions": 19,
+    "private_exact_pe_guards": 48,
+    "private_pointer_links": 8,
+    "private_rtti_interface_identity": true,
+    "public_zip_crc_root_amd64_sha256": true,
+    "actual_updater_public_download_extract": true,
+    "stable_channel_excludes_beta": true,
+    "current_build_not_reoffered": true,
+    "preceding_executables_excluded": true,
+    "stable_latest": "v0.9.8"
+  },
+  "limits": [
+    "No beta.5 game receipt yet.",
+    "Menu no longer reappeared in beta.4; added toggle/scan timing traces, no proven menu repair.",
+    "G1/G2/D1/D2 lab remains experimental."
+  ]
+}

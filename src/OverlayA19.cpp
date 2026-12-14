@@ -10,6 +10,10 @@
 
 #include "MinHook.h"
 #include "imgui.h"
+#include "ExperimentalControls.h"
+#include "WorldLab.h"
+#include "runtime/OverlayFence.h"
+#include "ExperimentalWeaponCandidates.h"
 #include "backends/imgui_impl_dx12.h"
 #include "backends/imgui_impl_win32.h"
 
@@ -35,6 +39,7 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(
 extern "C" HRESULT ImGui_ImplDX12_QP_GetLastHRESULT();
 extern "C" const char* ImGui_ImplDX12_QP_GetLastStage();
 extern "C" void ImGui_ImplDX12_QP_ClearLastError();
+extern "C" bool ImGui_ImplDX12_QP_SelectFrame(UINT index);
 
 namespace qp {
 
@@ -172,6 +177,8 @@ ID3D12GraphicsCommandList* g_commandList = nullptr;
 ID3D12Fence* g_fence = nullptr;
 HANDLE g_fenceEvent = nullptr;
 UINT64 g_nextFenceValue = 0;
+UINT64 g_overlayNextFenceReportAt = 0; // Protected by g_renderMutex.
+UINT64 g_overlayDeferredFrames = 0;
 UINT g_rtvDescriptorSize = 0;
 DXGI_FORMAT g_backBufferFormat = DXGI_FORMAT_UNKNOWN;
 std::vector<FrameContext> g_frames;
@@ -205,6 +212,8 @@ char g_weaponSearch[96]{};
 std::string g_spawnMessage;
 
 std::mutex g_runtimeRidMutex;
+std::atomic<bool> g_discoveryRefreshRequested{false};
+bool g_showExperimentalResourceIds = true;
 std::vector<std::uint64_t> g_currentRuntimeRids;
 std::vector<std::uint64_t> g_sessionRuntimeRids;
 std::uint64_t g_selectedDiscoveryRid = 0;
@@ -840,6 +849,13 @@ void LoadRuntimeCatalog() {
         }
 
         p += line.size() + 1;
+    }
+
+    for (const auto& candidate : kExperimentalWeaponCandidates) {
+        const bool present = std::any_of(g_runtimeCatalog.begin(), g_runtimeCatalog.end(), [&](const RuntimeEntry& item) {
+            return item.rid == candidate.rid || _stricmp(item.alias.c_str(), candidate.alias) == 0;
+        });
+        if (!present) g_runtimeCatalog.push_back({candidate.alias, candidate.label, "Weapon / TEST", candidate.rid});
     }
 
     std::sort(
@@ -1715,6 +1731,15 @@ bool QueueOverlaySpawn(
     return false;
 }
 
+bool QueueDiscoveryTest(std::uint64_t rid, const std::string& label,
+    const std::vector<std::uint64_t>& current) {
+    if (IsExperimentalWeaponCandidate(rid) && !IsCurrentRuntimeRid(rid, current)) {
+        g_spawnMessage = "No active source here. Refresh discovery or try another level.";
+        return false;
+    }
+    return QueueOverlaySpawn(rid, label);
+}
+
 void DrawRuntimeDiscoveryTab() {
     std::vector<std::uint64_t> current;
     std::vector<std::uint64_t> session;
@@ -1740,6 +1765,16 @@ void DrawRuntimeDiscoveryTab() {
         }
     }
 
+    ImGui::Checkbox("Show experimental resource IDs", &g_showExperimentalResourceIds);
+    ImGui::SameLine();
+    if (ImGui::Button("Refresh current-level discovery"))
+        g_discoveryRefreshRequested.store(true, std::memory_order_release);
+    if (g_showExperimentalResourceIds) {
+        for (const auto& candidate : kExperimentalWeaponCandidates) {
+            if (!IsCataloguedRid(candidate.rid)) runtimeItems.push_back(candidate.rid);
+        }
+    }
+
     std::sort(
         runtimeItems.begin(),
         runtimeItems.end());
@@ -1757,6 +1792,7 @@ void DrawRuntimeDiscoveryTab() {
     for (const std::uint64_t rid :
          runtimeItems) {
 
+        if (std::find(session.begin(), session.end(), rid) == session.end()) continue;
         if (FindRuntimeEntryByRid(rid)) {
             ++knownSession;
         } else {
@@ -1797,9 +1833,9 @@ void DrawRuntimeDiscoveryTab() {
     ImGui::Spacing();
 
     ImGui::TextWrapped(
-        "Runtime Discovery identifies known non-firearm ItemEntry/Spawner "
-        "graphs while keeping unknown RIDs visible for further mapping. "
-        "Gadgets and throwables remain outside WeaponCatalog.");
+        "Live discovery and experimental resource IDs use the existing item-source path. "
+        "Resource-only candidates need an active source in this level before testing. "
+        "They are not added to your automatic loadout; unknown live IDs stay visible.");
 
     ImGui::Spacing();
 
@@ -1902,7 +1938,7 @@ void DrawRuntimeDiscoveryTab() {
             } else {
 
                 ImGui::TextDisabled(
-                    "Seen earlier");
+                    IsExperimentalWeaponCandidate(rid) ? "Not loaded here" : "Seen earlier");
             }
 
             ImGui::TableNextColumn();
@@ -1914,7 +1950,7 @@ void DrawRuntimeDiscoveryTab() {
                         0.70f,
                         1.0f,
                         1.0f),
-                    "Identified");
+                    IsExperimentalWeaponCandidate(rid) ? "Experimental" : "Identified");
             } else {
                 ImGui::TextColored(
                     ImVec4(
@@ -1988,9 +2024,9 @@ void DrawRuntimeDiscoveryTab() {
                 label = textRid;
             }
 
-            QueueOverlaySpawn(
+            QueueDiscoveryTest(
                 g_selectedDiscoveryRid,
-                label);
+                label, current);
         }
 
         if (!g_spawnMessage.empty()) {
@@ -2107,6 +2143,57 @@ void DrawWeaponsTab() {
 
     ImGui::TextDisabled(
         "Not Working weapons stay hidden");
+}
+
+void DrawExperimentalTab() {
+    using namespace experimental;
+    ImGui::TextWrapped("NATIVE WEAPON LAB - TEST ONLY. One request per click. No automatic retry. Close this menu to observe the result; published is not proof of a recoverable weapon.");
+    {
+        std::lock_guard<std::mutex> lock(worldlab::mutex);
+        ImGui::Checkbox("Arm native experiments (this session)",&worldlab::armed);
+        const char* groundMethods[]={"G1: native completion + world event","G2: owned ordinary completion + world event"};
+        const char* dropMethods[]={"D1: world transfer event","D2: HumanDrop request (may require unequip)"};
+        ImGui::Combo("Ground method",&worldlab::groundMethod,groundMethods,2);
+        ImGui::Combo("Drop method",&worldlab::dropMethod,dropMethods,2);
+        ImGui::SliderFloat("Forward distance",&worldlab::distance,0.5f,3.f,"%.2f m");
+        ImGui::SliderFloat("Height above Bond origin",&worldlab::lift,0.1f,0.8f,"%.2f m");
+        ImGui::TextWrapped("No floor raycast. Do not test near walls, stairs or ledges. D2 is a separate native request; its player behavior is not established.");
+        ImGui::Text("Ground RID: %016llX (0 = configured AUTO Q-Pistol)",static_cast<unsigned long long>(worldlab::displayRid));
+        if(ImGui::Button("Use selected Discovery weapon"))worldlab::displayRid=g_selectedDiscoveryRid;
+        ImGui::SameLine();if(ImGui::Button("Use configured Q-Pistol"))worldlab::displayRid=0;
+        ImGui::TextWrapped("%s",worldlab::status.c_str());
+    }
+    if(ImGui::Button("Spawn one weapon on ground"))worldlab::Queue(false,GetTickCount64());
+    ImGui::SameLine();if(ImGui::Button("Drop equipped weapon once"))worldlab::Queue(true,GetTickCount64());
+    const int message=result.load();
+    if(message==4)ImGui::TextUnformatted("Controller settings saved.");
+    if(message==5)ImGui::TextUnformatted("Controller settings could not be saved.");
+    ImGui::Separator();
+    ImGui::TextUnformatted(connected.load()?"XInput controller connected":"No XInput controller detected");
+    ImGui::TextWrapped("Game controls are not intercepted. A mapped button may still activate its normal game action.");
+    std::lock_guard<std::mutex> lock(settingsMutex);
+    bool changed=ImGui::Checkbox("Enable controller bindings",&enabled);
+    changed=ImGui::SliderInt("Controller index",&controller,0,3)||changed;
+    for(unsigned i=0;i<ActionCount;++i){
+        ImGui::PushID(static_cast<int>(i));ImGui::Separator();ImGui::TextUnformatted(names[i]);
+        changed=ImGui::Checkbox("Combination",&bindings[i].chord)||changed;
+        auto choose=[&](const char* label,std::uint32_t& value){
+            int selected=0;
+            for(int n=0;n<17;++n)if(buttonMasks[n]==value)selected=n;
+            if(ImGui::Combo(label,&selected,buttonNames,17)){value=buttonMasks[selected];return true;}
+            return false;
+        };
+        changed=choose("Action button",bindings[i].button)||changed;
+        if(bindings[i].chord)changed=choose("Hold modifier",bindings[i].modifier)||changed;
+        if(bindings[i].chord && bindings[i].button && bindings[i].button==bindings[i].modifier)
+            ImGui::TextUnformatted("Choose different action and modifier buttons.");
+        for(unsigned j=0;j<i;++j)if(bindings[i].button && bindings[i].button==bindings[j].button &&
+            bindings[i].chord==bindings[j].chord && (!bindings[i].chord || bindings[i].modifier==bindings[j].modifier))
+                ImGui::TextUnformatted("Duplicate assignment: neither action will run.");
+        ImGui::PopID();
+    }
+    if(changed)++revision;
+    if(ImGui::Button("Save controller settings"))result.store(Save()?4:5);
 }
 
 void DrawHotkeysTab() {
@@ -2773,6 +2860,10 @@ void DrawOverlayWindow() {
             DrawHotkeysTab();
             ImGui::EndTabItem();
         }
+        if (ImGui::BeginTabItem("Experimental")) {
+            DrawExperimentalTab();
+            ImGui::EndTabItem();
+        }
         if (ImGui::BeginTabItem("Updates")) {
             DrawUpdatesTab();
             ImGui::EndTabItem();
@@ -3327,6 +3418,8 @@ bool SynchronizeOverlayGpu(
 }
 
 void ReleaseDx12Resources() {
+    g_overlayNextFenceReportAt = 0;
+    g_overlayDeferredFrames = 0;
     for (auto& frame :
          g_frames) {
 
@@ -3581,11 +3674,12 @@ bool GuardedBuildUiFrame() {
 
 bool GuardedRenderDrawData(
     ImDrawData* drawData,
-    ID3D12GraphicsCommandList* commandList) {
+    ID3D12GraphicsCommandList* commandList, UINT frameIndex) {
 
     bool ok = false;
 
     __try {
+        if (!ImGui_ImplDX12_QP_SelectFrame(frameIndex)) return false;
         ImGui_ImplDX12_RenderDrawData(
             drawData,
             commandList);
@@ -4206,29 +4300,23 @@ void RenderOverlayFrameLocked(
     FrameContext& frame =
         g_frames[index];
 
-    if (!WaitForFenceValue(
-            frame.fenceValue,
-            1500,
-            "Render.FrameFence")) {
-
-        // Do not bury device loss under the synthetic 0x800705B4 timeout.
-        const auto reasonStage = static_cast<OverlayStage>(
-            g_stage.load(std::memory_order_acquire));
-        const HRESULT lastHr = static_cast<HRESULT>(
-            g_lastOverlayHr.load(std::memory_order_acquire));
-
-        DisableOverlayRendering(
-            reasonStage == OverlayStage::DeviceLost
-                ? OverlayStage::DeviceLost
-                : lastHr == HRESULT_FROM_WIN32(ERROR_TIMEOUT)
-                    ? OverlayStage::FenceTimeout
-                    : OverlayStage::RenderFailed,
-            reasonStage == OverlayStage::DeviceLost
-                ? "Render.FrameFence.DEVICE_LOST"
-                : "Render.FrameFence.FENCE_WAIT",
-            FAILED(lastHr) ? lastHr
-                : HRESULT_FROM_WIN32(ERROR_TIMEOUT));
+    const UINT64 completed = g_fence->GetCompletedValue();
+    const auto fenceState = runtime::PollOverlayFence(frame.fenceValue, completed);
+    if (fenceState == runtime::OverlayFenceState::DeviceLost) {
+        const HRESULT removal = g_device ? g_device->GetDeviceRemovedReason() : DXGI_ERROR_DEVICE_REMOVED;
+        DisableOverlayRendering(OverlayStage::DeviceLost, "Render.FrameFence.DEVICE_LOST",
+            FAILED(removal) ? removal : DXGI_ERROR_DEVICE_REMOVED);
         return;
+    }
+    if (fenceState == runtime::OverlayFenceState::Pending) {
+        ++g_overlayDeferredFrames;
+        const auto now = GetTickCount64();
+        if (now >= g_overlayNextFenceReportAt) {
+            Log("[OVERLAY] Frame slot %u still busy: required=%llu completed=%llu deferred=%llu.",
+                index, frame.fenceValue, completed, g_overlayDeferredFrames);
+            g_overlayNextFenceReportAt = now + 5000;
+        }
+        return; // Do not touch this slot's allocator or backend upload buffers.
     }
 
     frame.fenceValue = 0;
@@ -4340,7 +4428,7 @@ void RenderOverlayFrameLocked(
 
     if (!GuardedRenderDrawData(
             ImGui::GetDrawData(),
-            g_commandList)) {
+            g_commandList, index)) {
 
         const DWORD seh =
             g_lastOverlaySeh.load(
@@ -5021,6 +5109,7 @@ bool OverlayInitialize(
     const std::wstring& iniPath) {
 
     g_iniPath = iniPath;
+    experimental::Load(iniPath);
 
     g_requestedVisible.store(
         false,
@@ -5112,6 +5201,11 @@ bool OverlayInitialize(
 }
 
 bool OverlayPump(bool playerReady) {
+    experimental::Poll(playerReady,g_requestedVisible.load(std::memory_order_acquire));
+    if(experimental::Take(experimental::Ground))worldlab::Queue(false,GetTickCount64());
+    if(experimental::Take(experimental::Drop))worldlab::Queue(true,GetTickCount64());
+    const bool controllerToggle=experimental::Take(experimental::Menu);
+
 
     g_playerReady.store(
         playerReady,
@@ -5135,14 +5229,14 @@ bool OverlayPump(bool playerReady) {
 
     if (!g_captureOverlayToggleKey.load(
             std::memory_order_acquire) &&
-        toggleDown &&
-        !toggleWasDown) {
+        (controllerToggle || (toggleDown && !toggleWasDown))) {
 
         const bool next =
             !g_requestedVisible.load(
                 std::memory_order_acquire);
 
         toggled = true;
+        Log("[OVERLAY] Toggle requested: next=%d rendererDisabled=%d key=%d", next ? 1 : 0, g_sessionRendererDisabled.load(std::memory_order_acquire) ? 1 : 0, toggleVk);
 
         if (next &&
             g_sessionRendererDisabled.load(
@@ -5248,6 +5342,10 @@ void OverlayPublishRuntimeWeaponRids(
             g_sessionRuntimeRids.begin(),
             g_sessionRuntimeRids.end());
     }
+}
+
+bool OverlayConsumeDiscoveryRefreshRequest() {
+    return g_discoveryRefreshRequested.exchange(false, std::memory_order_acq_rel);
 }
 
 bool OverlayIsVisible() {
@@ -5407,3 +5505,10 @@ void OverlayShutdown() {
 }
 
 } // namespace qp
+
+namespace qp {
+unsigned OverlayConsumeControllerRequests(){
+    constexpr unsigned mask=((1u<<experimental::ActionCount)-1u)&~((1u<<experimental::Ground)|(1u<<experimental::Drop)|(1u<<experimental::Menu));
+    return experimental::pending.fetch_and(~mask)&mask;
+}
+}

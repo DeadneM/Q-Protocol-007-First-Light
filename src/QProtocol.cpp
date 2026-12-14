@@ -4,6 +4,7 @@
 #include <mutex>
 #include "runtime/NativePlayer.h"
 #include "runtime/NativeInventory.h"
+#include "runtime/NativeSourceBindings.h"
 #include "runtime/WeaponSwap.h"
 #include "runtime/OwnedAutoSpawn.h"
 #include "runtime/GameplayMailbox.h"
@@ -22,64 +23,57 @@
 
 #include "Overlay.h"
 #include "Updates.h"
+#include "WorldLab.h"
+#include "runtime/WorldPlacement.h"
+#include "runtime/EquippedWeapon.h"
 
 namespace qp {
+void PollWorldLab();
+void TickWorldLab();
+bool LabOwnsCompletion(std::uintptr_t source, std::uintptr_t reference);
 
-constexpr std::uintptr_t kExpectedSizeOfImage = 0x06D32000;
-constexpr DWORD kExpectedTimeDateStamp = 0x6AEAFDDA;
+constexpr std::uintptr_t kExpectedSizeOfImage = 0x06E89000;
+constexpr DWORD kExpectedTimeDateStamp = 0x6B1AE522;
 
-// A38 TEST: Steam build 26430236, SHA-256 f92c0e8600aa3b692a437f2c0795068f509db1a73a4794b619e6d60bd5d35c43.
-constexpr std::uintptr_t kPlayerResolverRva       = 0x0171D8F0;
-constexpr std::uintptr_t kPlayerRegistryHelperRva = 0x007D6E90;
-constexpr std::uintptr_t kPlayerRegistryGlobalRva = 0x06793B30;
-constexpr std::uintptr_t kRuntimePlayerGlobalRva  = 0x06453CF8;
-constexpr std::uintptr_t kAmmoOwnerGlobalRva      = 0x06453CE0;
-constexpr std::uintptr_t kPlayerLoadoutVtableRva  = 0x02EDE200;
-constexpr std::uintptr_t kLicenseToKillRva         = 0x0191BCF4;
-constexpr std::uintptr_t kLicenseToKillNativeOnRva = 0x0191BD5B;
-constexpr std::uintptr_t kLtkObserveHookRva         = 0x0191BD18;
-constexpr std::uintptr_t kLtkObserveTrueRva         = 0x0191BD27;
-constexpr std::uintptr_t kLtkObserveFalseRva        = 0x0191BDA3;
+// December 1.4 remap TEST: Steam build 27297822, SHA-256 1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25.
+constexpr std::uintptr_t kPlayerResolverRva       = 0x01775F70;
+constexpr std::uintptr_t kPlayerRegistryHelperRva = 0x007E9B20;
+constexpr std::uintptr_t kPlayerRegistryGlobalRva = 0x068E42C0;
+constexpr std::uintptr_t kRuntimePlayerGlobalRva  = 0x06579278;
+constexpr std::uintptr_t kAmmoOwnerGlobalRva      = 0x06579260;
+constexpr std::uintptr_t kPlayerLoadoutVtableRva  = 0x02F89F10;
+constexpr std::uintptr_t kLicenseToKillRva         = 0x019AFCF3;
+constexpr std::uintptr_t kLicenseToKillNativeOnRva = 0x019AFD6E;
+constexpr std::uintptr_t kLtkObserveHookRva         = 0x019AFD1A;
+constexpr std::uintptr_t kLtkObserveTrueRva         = 0x019AFD2A;
+constexpr std::uintptr_t kLtkObserveFalseRva        = 0x019AFDBC;
 
-constexpr std::uintptr_t kItemEntryVtableRva      = 0x02ECB1B0;
-constexpr std::uintptr_t kSpawnerVtableRva        = 0x02ECA630;
-constexpr std::uintptr_t kNativeSpawnRva          = 0x016B64C0;
-constexpr std::uintptr_t kNativeAmmoInsertRva     = 0x00115890;
-constexpr std::uintptr_t kNativeAmmoNotifyRva     = 0x012A8A10;
-constexpr std::uintptr_t kGameplayHookRva         = 0x0194D241;
-constexpr std::uintptr_t kAutoSpawnHookRva         = 0x016B75DB;
-constexpr std::uintptr_t kAutoSpawnCallRva         = 0x016B75F2;
-constexpr BYTE kAutoSpawnHookPreimage[14] = {
-    0xC4, 0xC1, 0x78, 0x10, 0x04, 0x24, 0x48, 0x8B, 0x07,
-    0x48, 0x8D, 0x54, 0x24, 0x20
-};
+constexpr std::uintptr_t kItemEntryVtableRva      = 0x02F9A180;
+constexpr std::uintptr_t kSpawnerVtableRva        = 0x02F9ADA0;
+constexpr std::uintptr_t kNativeSpawnRva          = 0x01843F20;
+constexpr std::uintptr_t kNativeAmmoInsertRva     = 0x0011B7E0;
+constexpr std::uintptr_t kNativeAmmoNotifyRva     = 0x012E6140;
+constexpr std::uintptr_t kGameplayHookRva         = 0x019EB9AE;
+constexpr std::uintptr_t kAutoSpawnHookRva         = 0x0184559B;
+constexpr std::uintptr_t kAutoSpawnCallRva         = 0x018455B2;
+constexpr BYTE kAutoSpawnHookPreimage[14] = {0xC4, 0xC1, 0x78, 0x10, 0x04, 0x24, 0x48, 0x8B, 0x07, 0x48, 0x8D, 0x54, 0x24, 0x20};
 
-constexpr std::uintptr_t kAmmoNotifyContextOffset = 0x20AD0;
-constexpr std::uintptr_t kAmmoInputVectorOffset   = 0x20B70;
-constexpr std::uintptr_t kAmmoLockOffset          = 0x238E0;
-constexpr std::uint32_t kAmmoNotifyEventId        = 0x1DE;
+constexpr std::uintptr_t kAmmoNotifyContextOffset = 0x215C0;
+constexpr std::uintptr_t kAmmoInputVectorOffset   = 0x21660;
+constexpr std::uintptr_t kAmmoLockOffset          = 0x24830;
+constexpr std::uint32_t kAmmoNotifyEventId        = 0x1E8;
 
 constexpr std::uintptr_t kGraphScanBegin = 0x2C000000;
 constexpr std::uintptr_t kGraphScanEnd   = 0x30000000;
 
-constexpr BYTE kLtkNaturalFalse[2] = {0x32, 0xD2};
-constexpr BYTE kLtkForceTrue[2]     = {0xB2, 0x01};
-constexpr BYTE kLtkNativeTrue[2]    = {0xB2, 0x01};
-constexpr BYTE kLtkForceFalse[2]    = {0x32, 0xD2};
+constexpr BYTE kLtkNaturalFalse[3] = {0x45, 0x32, 0xC9};
+constexpr BYTE kLtkForceTrue[3]     = {0x41, 0xB1, 0x01};
+constexpr BYTE kLtkNativeTrue[3]    = {0x41, 0xB1, 0x01};
+constexpr BYTE kLtkForceFalse[3]    = {0x45, 0x32, 0xC9};
 
-constexpr BYTE kLtkObserveHookPreimage[15] = {
-    0x49, 0x8B, 0xBB, 0xF0, 0x06, 0x00, 0x00,
-    0x4C, 0x23, 0x04, 0xC7,
-    0x84, 0xD2,
-    0x74, 0x7C
-};
+constexpr BYTE kLtkObserveHookPreimage[16] = {0x4A, 0x8B, 0x3C, 0xC2, 0x48, 0x23, 0xF8, 0x45, 0x84, 0xC9, 0x0F, 0x84, 0x92, 0x00, 0x00, 0x00};
 
-constexpr BYTE kGameplayHookPreimage[13] = {
-    0x48, 0x81, 0xC4, 0x00, 0x01, 0x00, 0x00,
-    0x41, 0x5F,
-    0x41, 0x5E,
-    0x41, 0x5D
-};
+constexpr BYTE kGameplayHookPreimage[13] = {0x48, 0x81, 0xC4, 0xD0, 0x00, 0x00, 0x00, 0x41, 0x5F, 0x41, 0x5E, 0x41, 0x5D};
 
 struct PlayerContext {
     void* loadout = nullptr;
@@ -352,36 +346,36 @@ bool ValidateNovemberNativeMap() {
         }
         return true;
     };
-    const BYTE expected0[] = {0x40, 0x53, 0x48, 0x83, 0xEC, 0x20, 0x45, 0x33, 0xC9, 0x48, 0x8B, 0xDA, 0x4C, 0x39, 0x0D, 0x2D, 0x79, 0xD3, 0x04, 0xBA, 0xAC, 0x01, 0x00, 0x00, 0x0F, 0x84, 0xEA, 0x00, 0x00, 0x00, 0x48, 0x8B};
-    if (!code("kPlayerResolverRva", 0x0171D8F0, expected0, sizeof(expected0))) return false;
-    const BYTE expected1[] = {0x48, 0x83, 0xEC, 0x08, 0x44, 0x8B, 0x41, 0x08, 0x4C, 0x8B, 0xDA, 0x48, 0x8B, 0x05, 0xAE, 0x18, 0x52, 0x05, 0xBA, 0xAC, 0x01, 0x00, 0x00, 0x46, 0x8B, 0x0C, 0x80, 0x90, 0x65, 0x48, 0x8B, 0x04};
-    if (!code("kPlayerRegistryHelperRva", 0x007D6E90, expected1, sizeof(expected1))) return false;
-    const BYTE expected2[] = {0x40, 0x55, 0x56, 0x41, 0x55, 0x48, 0x8D, 0x6C, 0x24, 0xB9, 0x48, 0x81, 0xEC, 0xF0, 0x00, 0x00, 0x00, 0x8B, 0x05, 0x21, 0x47, 0x05, 0x05, 0x33, 0xF6, 0x4C, 0x8B, 0xE9, 0x89, 0x45, 0x87, 0x8B};
-    if (!code("kNativeSpawnRva", 0x016B64C0, expected2, sizeof(expected2))) return false;
+    const BYTE expected0[] = {0x40, 0x53, 0x48, 0x83, 0xEC, 0x20, 0x45, 0x33, 0xC9, 0x48, 0x8B, 0xDA, 0x4C, 0x39, 0x0D, 0x6D, 0x34, 0xE0, 0x04, 0xBA, 0xAC, 0x01, 0x00, 0x00, 0x0F, 0x84, 0xEA, 0x00, 0x00, 0x00, 0x48, 0x8B};
+    if (!code("kPlayerResolverRva", 0x01775F70, expected0, sizeof(expected0))) return false;
+    const BYTE expected1[] = {0x48, 0x83, 0xEC, 0x08, 0x44, 0x8B, 0x41, 0x08, 0x4C, 0x8B, 0xDA, 0x48, 0x8B, 0x05, 0x96, 0x17, 0x63, 0x05, 0xBA, 0xAC, 0x01, 0x00, 0x00, 0x46, 0x8B, 0x0C, 0x80, 0x90, 0x65, 0x48, 0x8B, 0x04};
+    if (!code("kPlayerRegistryHelperRva", 0x007E9B20, expected1, sizeof(expected1))) return false;
+    const BYTE expected2[] = {0x40, 0x55, 0x57, 0x41, 0x54, 0x48, 0x8D, 0x6C, 0x24, 0xF0, 0x48, 0x81, 0xEC, 0x10, 0x01, 0x00, 0x00, 0x8B, 0x05, 0xC1, 0xEC, 0xFE, 0x04, 0x33, 0xFF, 0x4C, 0x8B, 0xE1, 0x89, 0x44, 0x24, 0x40};
+    if (!code("kNativeSpawnRva", 0x01843F20, expected2, sizeof(expected2))) return false;
     const BYTE expected3[] = {0x48, 0x89, 0x5C, 0x24, 0x18, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x56, 0x48, 0x83, 0xEC, 0x30, 0x4C, 0x8B, 0x51, 0x08, 0x48, 0x8B, 0xEA, 0x4C, 0x8B, 0x61, 0x10, 0x48, 0x8B, 0xD9, 0x49, 0xBB};
-    if (!code("kNativeAmmoInsertRva", 0x00115890, expected3, sizeof(expected3))) return false;
-    const BYTE expected4[] = {0xB8, 0x01, 0x00, 0x00, 0x00, 0x44, 0x8B, 0xD2, 0x44, 0x8B, 0xC8, 0x87, 0x81, 0x08, 0x39, 0x02, 0x00, 0x85, 0xC0, 0x74, 0x44, 0x8B, 0x81, 0x08, 0x39, 0x02, 0x00, 0x85, 0xC0, 0x74, 0x2B, 0x90};
-    if (!code("kNativeAmmoNotifyRva", 0x012A8A10, expected4, sizeof(expected4))) return false;
-    const BYTE expected5[] = {0x32, 0xD2, 0x4C, 0x8B, 0x15, 0xA3, 0x80, 0xB3, 0x04, 0x44, 0x0F, 0xB7, 0xCB, 0x0F, 0xB7, 0xC3, 0x41, 0x8B, 0xC9, 0x48, 0xC1, 0xE8, 0x06, 0x41, 0xB8, 0x01, 0x00, 0x00, 0x00, 0x49, 0xD3, 0xE0};
-    if (!code("kLicenseToKillRva", 0x0191BCF4, expected5, sizeof(expected5))) return false;
-    const BYTE expected6[] = {0xB2, 0x01, 0xEB, 0x97, 0x48, 0x8B, 0x87, 0x08, 0x07, 0x00, 0x00, 0x4E, 0x85, 0x1C, 0xD0, 0x74, 0x88, 0x41, 0x83, 0x79, 0x0C, 0x00, 0x77, 0xE8, 0x48, 0x8B, 0x87, 0xF0, 0x06, 0x00, 0x00, 0x4E};
-    if (!code("kLicenseToKillNativeOnRva", 0x0191BD5B, expected6, sizeof(expected6))) return false;
-    const BYTE expected7[] = {0x49, 0x8B, 0xBB, 0xF0, 0x06, 0x00, 0x00, 0x4C, 0x23, 0x04, 0xC7, 0x84, 0xD2, 0x74, 0x7C, 0x4D, 0x85, 0xC0, 0x0F, 0x84, 0x29, 0x02, 0x00, 0x00, 0x41, 0xB8, 0x4A, 0x00, 0x00, 0x00, 0x0F, 0xB7};
-    if (!code("kLtkObserveHookRva", 0x0191BD18, expected7, sizeof(expected7))) return false;
-    const BYTE expected8[] = {0x4D, 0x85, 0xC0, 0x0F, 0x84, 0x29, 0x02, 0x00, 0x00, 0x41, 0xB8, 0x4A, 0x00, 0x00, 0x00, 0x0F, 0xB7, 0xD3, 0x49, 0x8B, 0xCA, 0xE8, 0x4F, 0x3F, 0x82, 0xFF, 0x48, 0x8B, 0x8C, 0x24, 0x20, 0x01};
-    if (!code("kLtkObserveTrueRva", 0x0191BD27, expected8, sizeof(expected8))) return false;
-    const BYTE expected9[] = {0x4D, 0x85, 0xC0, 0x0F, 0x85, 0xAD, 0x01, 0x00, 0x00, 0x0F, 0xB7, 0xCB, 0x41, 0xB8, 0x01, 0x00, 0x00, 0x00, 0x8B, 0xD1, 0x49, 0xD3, 0xE0, 0x48, 0xC1, 0xEA, 0x06, 0x4C, 0x85, 0x04, 0xD7, 0x0F};
-    if (!code("kLtkObserveFalseRva", 0x0191BDA3, expected9, sizeof(expected9))) return false;
-    const BYTE expected10[] = {0x48, 0x81, 0xC4, 0x00, 0x01, 0x00, 0x00, 0x41, 0x5F, 0x41, 0x5E, 0x41, 0x5D, 0x41, 0x5C, 0x5F, 0x5E, 0x5B, 0xC3};
-    if (!code("kGameplayHookRva", 0x0194D241, expected10, sizeof(expected10))) return false;
-    const BYTE expected11[] = {0x48, 0x8D, 0x8D, 0x70, 0x0B, 0x02, 0x00, 0x48, 0x8D, 0x54, 0x24, 0x30, 0xE8, 0x6D, 0xF7, 0xB3, 0xFE, 0x4C, 0x8D, 0x85, 0xD0, 0x0A, 0x02, 0x00, 0xBA, 0xDE, 0x01, 0x00, 0x00, 0x48, 0x8B, 0xCD, 0xE8, 0xD9, 0x28, 0xCD, 0xFF};
-    if (!code("AmmoPublicationCallsite", 0x015D6112, expected11, sizeof(expected11))) return false;
+    if (!code("kNativeAmmoInsertRva", 0x0011B7E0, expected3, sizeof(expected3))) return false;
+    const BYTE expected4[] = {0xB8, 0x01, 0x00, 0x00, 0x00, 0x44, 0x8B, 0xD2, 0x44, 0x8B, 0xC8, 0x87, 0x81, 0x58, 0x48, 0x02, 0x00, 0x85, 0xC0, 0x74, 0x44, 0x8B, 0x81, 0x58, 0x48, 0x02, 0x00, 0x85, 0xC0, 0x74, 0x2B, 0x90};
+    if (!code("kNativeAmmoNotifyRva", 0x012E6140, expected4, sizeof(expected4))) return false;
+    const BYTE expected5[] = {0x45, 0x32, 0xC9, 0x4C, 0x8B, 0x15, 0x23, 0x96, 0xBC, 0x04, 0x0F, 0xB7, 0xCB, 0x44, 0x8B, 0xC1, 0x49, 0xC1, 0xE8, 0x06, 0x49, 0x8B, 0x42, 0x38, 0x48, 0x8B, 0x90, 0xF0, 0x06, 0x00, 0x00, 0xB8};
+    if (!code("kLicenseToKillRva", 0x019AFCF3, expected5, sizeof(expected5))) return false;
+    const BYTE expected6[] = {0x41, 0xB1, 0x01, 0xEB, 0x83, 0x49, 0x8B, 0x83, 0x08, 0x07, 0x00, 0x00, 0x4C, 0x85, 0x14, 0x07, 0x0F, 0x84, 0x6F, 0xFF, 0xFF, 0xFF, 0x41, 0x83, 0x78, 0x0C, 0x00, 0x77, 0xE3, 0x49, 0x8B, 0x83};
+    if (!code("kLicenseToKillNativeOnRva", 0x019AFD6E, expected6, sizeof(expected6))) return false;
+    const BYTE expected7[] = {0x4A, 0x8B, 0x3C, 0xC2, 0x48, 0x23, 0xF8, 0x45, 0x84, 0xC9, 0x0F, 0x84, 0x92, 0x00, 0x00, 0x00, 0x41, 0xB8, 0x4E, 0x00, 0x00, 0x00, 0x0F, 0xB7, 0xD3, 0x49, 0x8B, 0xCA, 0xE8, 0xC5, 0xE2, 0x7C};
+    if (!code("kLtkObserveHookRva", 0x019AFD1A, expected7, sizeof(expected7))) return false;
+    const BYTE expected8[] = {0x41, 0xB8, 0x4E, 0x00, 0x00, 0x00, 0x0F, 0xB7, 0xD3, 0x49, 0x8B, 0xCA, 0xE8, 0xC5, 0xE2, 0x7C, 0xFF, 0x48, 0x85, 0xFF, 0x0F, 0x84, 0xFB, 0x00, 0x00, 0x00, 0x48, 0x8B, 0x0D, 0xD5, 0x95, 0xBC};
+    if (!code("kLtkObserveTrueRva", 0x019AFD2A, expected8, sizeof(expected8))) return false;
+    const BYTE expected9[] = {0x48, 0x85, 0xFF, 0x75, 0x7E, 0x48, 0x8B, 0x84, 0x24, 0xC8, 0x00, 0x00, 0x00, 0x48, 0x8D, 0x94, 0x24, 0xD0, 0x00, 0x00, 0x00, 0x45, 0x0F, 0xB6, 0xC4, 0x48, 0x89, 0x84, 0x24, 0xD0, 0x00, 0x00};
+    if (!code("kLtkObserveFalseRva", 0x019AFDBC, expected9, sizeof(expected9))) return false;
+    const BYTE expected10[] = {0x48, 0x81, 0xC4, 0xD0, 0x00, 0x00, 0x00, 0x41, 0x5F, 0x41, 0x5E, 0x41, 0x5D, 0x41, 0x5C, 0x5F, 0x5E, 0x5B, 0xC3};
+    if (!code("kGameplayHookRva", 0x019EB9AE, expected10, sizeof(expected10))) return false;
+    const BYTE expected11[] = {0x48, 0x8D, 0x8D, 0x60, 0x16, 0x02, 0x00, 0x48, 0x8D, 0x54, 0x24, 0x30, 0xE8, 0x0D, 0xD8, 0xAD, 0xFE, 0x4C, 0x8D, 0x85, 0xC0, 0x15, 0x02, 0x00, 0xBA, 0xE8, 0x01, 0x00, 0x00, 0x48, 0x8B, 0xCD, 0xE8, 0x59, 0x81, 0xCA, 0xFF};
+    if (!code("AmmoPublicationCallsite", 0x0163DFC2, expected11, sizeof(expected11))) return false;
     const std::uintptr_t links[][2] = {
-        {0x03741F18, 0x06793B30},
-        {0x02EDE560, 0x0171D8F0},
-        {0x02EDE200, 0x0171C5B0},
-        {0x02ECB1B0, 0x016B8E40},
-        {0x02ECA630, 0x016B7060},
+        {0x0381C9F8, 0x068E42C0},
+        {0x02F89F00, 0x01775F70},
+        {0x02F89F10, 0x01774C30},
+        {0x02F9A180, 0x01847150},
+        {0x02F9ADA0, 0x01844BE0},
     };
     for (const auto& link : links) {
         std::uintptr_t value = 0;
@@ -519,11 +513,9 @@ bool InstallLicenseToKillObserveHook() {
         &g_qpLtkObservedPacked,
         0);
 
-    BYTE patch[15] = {
-        0xFF, 0x25, 0x00, 0x00, 0x00, 0x00,
-        0, 0, 0, 0, 0, 0, 0, 0,
-        0x90
-    };
+    BYTE patch[sizeof(kLtkObserveHookPreimage)]{};
+    memset(patch, 0x90, sizeof(patch));
+    patch[0]=0xFF;patch[1]=0x25;memset(patch+2,0,4);
 
     const std::uint64_t target =
         reinterpret_cast<std::uint64_t>(
@@ -575,7 +567,7 @@ bool RemoveLicenseToKillObserveHook() {
     return restored;
 }
 
-bool ReadCode2(std::uintptr_t address, BYTE (&out)[2]) {
+bool ReadLtkInstruction(std::uintptr_t address, BYTE (&out)[3]) {
     SIZE_T bytes = 0;
     return ReadProcessMemory(
                GetCurrentProcess(),
@@ -590,10 +582,10 @@ bool ApplyLicenseToKillForce(bool enabled) {
     const auto falseSite = g_exeBase + kLicenseToKillRva;
     const auto trueSite = g_exeBase + kLicenseToKillNativeOnRva;
 
-    BYTE oldFalse[2]{};
-    BYTE oldTrue[2]{};
-    if (!ReadCode2(falseSite, oldFalse) ||
-        !ReadCode2(trueSite, oldTrue)) {
+    BYTE oldFalse[3]{};
+    BYTE oldTrue[3]{};
+    if (!ReadLtkInstruction(falseSite, oldFalse) ||
+        !ReadLtkInstruction(trueSite, oldTrue)) {
         Log("[ERROR] F1 License To Kill: unable to read native sites.");
         return false;
     }
@@ -604,11 +596,11 @@ bool ApplyLicenseToKillForce(bool enabled) {
         enabled ? kLtkNativeTrue : kLtkForceFalse;
 
     // Patch the path that preserves the requested state first, then the other.
-    if (!WriteCodeBytes(trueSite, targetTrue, 2) ||
-        !WriteCodeBytes(falseSite, targetFalse, 2)) {
+    if (!WriteCodeBytes(trueSite, targetTrue, 3) ||
+        !WriteCodeBytes(falseSite, targetFalse, 3)) {
 
-        WriteCodeBytes(falseSite, oldFalse, 2);
-        WriteCodeBytes(trueSite, oldTrue, 2);
+        WriteCodeBytes(falseSite, oldFalse, 3);
+        WriteCodeBytes(trueSite, oldTrue, 3);
         Log("[ERROR] F1 License To Kill: force write failed; rolled back.");
         return false;
     }
@@ -833,6 +825,7 @@ bool IsReadableProtection(DWORD protect) {
 }
 
 bool BuildGraphIndex() {
+    const auto scanStartedAt = GetTickCount64();
     g_graphs.clear();
 
     const std::uintptr_t itemVtable = g_exeBase + kItemEntryVtableRva;
@@ -901,7 +894,7 @@ bool BuildGraphIndex() {
 
                             if (value == itemVtable) {
                                 std::uint64_t rid = 0;
-                                if (SafeRead(candidate + 0x120, rid) && rid != 0) {
+                                if (SafeRead(candidate + 0x128, rid) && rid != 0) {
                                     itemToRid.emplace(candidate, rid);
                                     auto& graph = g_graphs[rid];
                                     if (!graph.itemEntry) {
@@ -996,33 +989,18 @@ bool BuildGraphIndex() {
     std::sort(spawners.begin(), spawners.end());
     spawners.erase(std::unique(spawners.begin(), spawners.end()), spawners.end());
 
+    NativeMemoryReader sourceReader;
+    std::uint32_t sourceMask = 0;
+    if (!ReadNativeThreadMask(sourceMask)) {
+        Log("[ERROR] Graph links unavailable: native source-generation mask unreadable.");
+        return false;
+    }
     for (const std::uintptr_t spawner : spawners) {
-        std::uintptr_t begin = 0;
-        std::uintptr_t end = 0;
-
-        if (!SafeRead(spawner + 0x18, begin) ||
-            !SafeRead(spawner + 0x20, end) ||
-            !begin ||
-            end <= begin) {
-            continue;
-        }
-
-        const std::uintptr_t bytes = end - begin;
-        if (bytes > 0x10000 || (bytes & 0xF) != 0) {
-            continue;
-        }
-
-        for (std::uintptr_t entry = begin; entry + 8 <= end; entry += 0x10) {
-            std::uintptr_t item = 0;
-            if (!SafeRead(entry, item)) {
-                continue;
-            }
-
+        const auto sources = runtime::ReadSourceComponents(sourceReader, g_exeBase, sourceMask, spawner, itemVtable);
+        if (!sources.valid) continue;
+        for (const auto item : sources.components) {
             const auto it = itemToRid.find(item);
-            if (it == itemToRid.end()) {
-                continue;
-            }
-
+            if (it == itemToRid.end()) continue;
             auto& graph = g_graphs[it->second];
             if (!graph.spawner) {
                 graph.spawner = spawner;
@@ -1077,6 +1055,7 @@ bool BuildGraphIndex() {
         }
     }
 
+    Log("[GRAPH] Scan completed in %llu ms, linked=%zu.", GetTickCount64()-scanStartedAt, g_graphs.size());
     return !g_graphs.empty();
 }
 
@@ -1091,7 +1070,7 @@ bool ValidateGraph(std::uint64_t rid, const WeaponGraph& graph) {
 
     return SafeRead(graph.itemEntry, itemVtable) &&
            SafeRead(graph.spawner, spawnerVtable) &&
-           SafeRead(graph.itemEntry + 0x120, currentRid) &&
+           SafeRead(graph.itemEntry + 0x128, currentRid) &&
            itemVtable == g_exeBase + kItemEntryVtableRva &&
            spawnerVtable == g_exeBase + kSpawnerVtableRva &&
            currentRid == rid;
@@ -2070,6 +2049,13 @@ DWORD WINAPI WorkerThread(LPVOID) {
             Log("Overlay requested INI reload: runtime config refreshed.");
         }
 
+        if (OverlayConsumeDiscoveryRefreshRequest()) {
+            if (ready) {
+                BuildGraphIndex();
+                Log("[DISCOVERY] Explicit read-only current-level refresh completed.");
+            } else Log("[DISCOVERY] Refresh ignored: player not playable.");
+        }
+
         std::uint64_t overlayDisplayRid = 0;
         if (OverlayConsumeSpawnRequest(overlayDisplayRid)) {
             if (!ready) {
@@ -2090,28 +2076,30 @@ DWORD WINAPI WorkerThread(LPVOID) {
 
         const bool overlayVisible =
             OverlayIsVisible();
+        const unsigned controllerRequests=OverlayConsumeControllerRequests();
+        PollWorldLab();
 
         // Always advance edge state, even while the overlay is open.
         // This prevents held keys from leaking into gameplay when the menu closes.
         const bool f1Pressed =
             KeyPressedEdge(
                 VK_F1,
-                keyPrevious[1]);
+                keyPrevious[1]) || ((controllerRequests & (1u<<6))!=0);
 
         const bool f2Pressed =
             KeyPressedEdge(
                 VK_F2,
-                keyPrevious[2]);
+                keyPrevious[2]) || ((controllerRequests & (1u<<2))!=0);
 
         const bool f3Pressed =
             KeyPressedEdge(
                 VK_F3,
-                keyPrevious[3]);
+                keyPrevious[3]) || ((controllerRequests & (1u<<3))!=0);
 
         const bool f4Pressed =
             KeyPressedEdge(
                 VK_F4,
-                keyPrevious[4]);
+                keyPrevious[4]) || ((controllerRequests & (1u<<4))!=0);
 
         if (!overlayVisible &&
             !overlayTogglePressed &&
@@ -2184,7 +2172,7 @@ DWORD WINAPI WorkerThread(LPVOID) {
             const bool pressed =
                 KeyPressedEdge(
                     vk,
-                    keyPrevious[5 + i]);
+                    keyPrevious[5 + i]) || ((controllerRequests & (1u<<(7+i)))!=0);
 
             if (overlayVisible ||
                 overlayTogglePressed ||
@@ -2317,8 +2305,8 @@ runtime::PickupResult PublishPickupGameplayThread(const PendingPickupRequest& re
     __try {
         EnterCriticalSection(criticalSection);
         locked = true;
-        insert(reinterpret_cast<void*>(owner + 0x10A68), &input);
-        notify(reinterpret_cast<void*>(owner), 0xF3, reinterpret_cast<void*>(owner + 0x109C8));
+        insert(reinterpret_cast<void*>(owner + 0x11558), &input);
+        notify(reinterpret_cast<void*>(owner), 0xFD, reinterpret_cast<void*>(owner + 0x114B8));
     } __except (EXCEPTION_EXECUTE_HANDLER) { ok = false; }
     if (locked) {
         __try { LeaveCriticalSection(criticalSection); }
@@ -2327,8 +2315,11 @@ runtime::PickupResult PublishPickupGameplayThread(const PendingPickupRequest& re
     return ok ? runtime::PickupResult::Published : runtime::PickupResult::NativeFault;
 }
 }
+namespace qp {
+#include "WorldLabRuntime.inl"
+}
 extern "C" bool QpOwnsAutoSpawnCompletion(std::uintptr_t source, std::uintptr_t reference) noexcept {
-    try { return qp::OwnsAutoSpawnCompletion(source, reference); }
+    try { return qp::LabOwnsCompletion(source, reference) || qp::OwnsAutoSpawnCompletion(source, reference); }
     catch (...) { return false; } // A failed observation leaves the original native call in place.
 }
 extern "C" void QpGameplayTick() {
@@ -2354,6 +2345,7 @@ extern "C" void QpGameplayTick() {
         qp::g_tickPlayer = qp::ReadDispatchPlayer();
         qp::g_ammoMailbox.Complete(*command, qp::g_tickPlayer.snapshot, result);
     }
+    qp::TickWorldLab();
     qp::g_tickBusy.clear(std::memory_order_release);
 }
 

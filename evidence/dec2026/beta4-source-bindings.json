@@ -1,0 +1,38 @@
+{
+  "status": "USER_FAILURE_DIAGNOSED; REPAIR_EXPERIMENTAL",
+  "exeSha256": "f1fea9ff7bb4f5b8e374e688b24a66cab4655e4acdc3c86bca4205e4b0c2106b",
+  "userConfirmed": [
+    "beta.3 F1 works",
+    "beta.3 mod menu works"
+  ],
+  "logObserved": {
+    "playerPlayable": true,
+    "ridEntries": 41,
+    "spawners": 42,
+    "linkedGraphs": 0,
+    "weaponFailure": "source graph NOT FOUND before native spawn"
+  },
+  "oldLayout": {
+    "vectorOffset": "0x18",
+    "entryBytes": 16,
+    "selectedPointerOffset": 0
+  },
+  "newLayout": {
+    "vectorOffset": "0x18",
+    "entryBytes": 24,
+    "referenceOffset": 0,
+    "componentCacheOffset": "0x10",
+    "nativeCacheCheckRva": "0x01843ADD",
+    "nativeComponentUseRva": "0x01843B31",
+    "nativeStrideRva": "0x01843DDC",
+    "resourceGetterRva": "0x01845680",
+    "resourceField": "0x128"
+  },
+  "repair": "Use coherent 24-byte cached bindings, native reference-generation validation and exact item-component vtable before linking to discovered RID; keep all existing grant primitives and queue semantics.",
+  "limits": [
+    "No live success yet.",
+    "Raw log stays private.",
+    "Player mode/location is not independently identified by the log.",
+    "F2/ammo quantity and G1/G2/D1/D2 require separate actual validation."
+  ]
+}

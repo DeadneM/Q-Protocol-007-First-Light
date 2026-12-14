@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-13",
+  "version": "v0.9.9-beta.5",
+  "build": 49,
+  "user_feedback": "only menu remains stuck; new weapons requested for catalog",
+  "runtime": {
+    "linkedGraphs": 40,
+    "itemEntries": 41,
+    "spawners": 42,
+    "confirmedAutoReceipts": [
+      "019973508A5E327B",
+      "010D8295A99561AB",
+      "0110285AF7A95A01"
+    ],
+    "ammo": "native processing finished; reserve count not independently verified",
+    "f4": "native pickup published; no independent receipt in log excerpt",
+    "firstScanMs": 2297,
+    "laterScanMs": 47
+  },
+  "menu": {
+    "firstFrameSubmitted": true,
+    "queueVerified": true,
+    "waitStage": "Render.FrameFence",
+    "required": 9,
+    "completed": 8,
+    "waitResult": 258,
+    "hr": "0x800705B4",
+    "rendererDisabled": true,
+    "laterToggleRequestsReceived": true,
+    "deviceLossLogged": false
+  },
+  "catalog": {
+    "runtimeRids": 40,
+    "catalogFirearmsMissingInThisScene": [
+      "Revolver",
+      "ShotgunCompactOneHanded"
+    ],
+    "uncataloguedRid": "01B6D3856F4A7D4B",
+    "referenceBlob": "199afcc928575519e7c7cbd7f8a3fe72b67b92a6",
+    "referenceNameEmpty": true,
+    "resourceIn": "chunk0.rpkg",
+    "resourceType": "TEMP",
+    "referencesInclude": [
+      "evenrealities_g2_glasses_a.prim",
+      "keyword_outfit_glasses",
+      "gadget_instance_base"
+    ],
+    "firearmClassification": "not supported; keep outside loadout lists",
+    "requestedNewFirearmNames": "awaiting maintainer; no IDs guessed"
+  },
+  "limits": [
+    "Runtime confirms the tested AUTO profile in this session only, not all missions/lab features.",
+    "No beta.6 gameplay test yet.",
+    "Read-only resource dependency audit, no asset extraction or modification."
+  ]
+}

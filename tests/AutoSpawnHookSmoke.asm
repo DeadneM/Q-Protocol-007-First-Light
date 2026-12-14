@@ -17,7 +17,7 @@ InvokeAutoSpawnHookSmoke PROC FRAME
     mov qword ptr [g_qpAutoSpawnCallTarget], rax
     jmp QpAutoSpawnFinalizationHook
 original_call:
-    call qword ptr [rax+1B0h]
+    call qword ptr [rax+1B8h]
     add rsp, 38h
     pop r12
     pop rdi

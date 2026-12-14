@@ -1,3 +1,121 @@
+## 2026-12-14 — v0.9.9 stable promotion authorized
+
+Maintainer reports beta.7 all good and explicitly requests main promotion plus release build; remaining work deferred. Accept the tested gameplay/menu baseline, while resource-only IDs, gold-SMG identity and G1/G2/D1/D2 lab details keep their experimental/TODO status. No blanket validation of each experimental weapon is inferred.
+
+Release v0.9.9/build52 changes only version identity over accepted beta.7 source56aca25579c43c9168253334620f12355463a329. tools/verify_v099_release_scope.py compares every production/config/updater/test file to that accepted source and permits only the two metadata substitutions. No native remap, gameplay, UI, input, default INI or compatibility changes. Personal installation is not touched for publication.
+
+Replace main's obsolete v0.9.8 workflow with the complete accepted beta.7 pipeline, then build stable ZIP/manifest. PR/release-branch runs cannot publish; only a fully successful main run can create immutable v0.9.9 and set Latest. ZIP root contains dxgi.dll and QProtocol.asi only. Exact Steam27297822/EXE1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25 compatibility retained. Stable updater build52 supersedes beta.7/build51 with beta option OFF by default unchanged.
+
+Status: user acceptance/authorization recorded; stable compilation, main merge and public release verification pending. Existing stable/beta tags and cumulative TODO are retained.
+
+## 2026-12-13 — beta.7 built, checked, published and installed
+
+CONSTRUIT / CONTROLE / EXPERIMENTAL, physical-GPU menu smoothness and experimental item results pending. Frozen source 56aca25579c43c9168253334620f12355463a329, full CI 49113398676 and publication 49113734791 succeeded. Per-slot CPU checks23, actual backend selection checks17, real software D3D12 queue and existing full gameplay/source/player/AUTO/ASM/controller/updater/menu/export/dependency checks passed. Private exact-EXE guards checked. Public tag/ZIP/manifest and real updater discovery/download/extraction verified; old EXEs and stable channel excluded, current build not reoffered. Stable Latest remains v0.9.8.
+
+Two-file root ZIP651712 bytes, SHA-256 70c028d27e75f2e8ec8680d30075cd566219dcc29ac0ad5bb54fe45a4b058bb4. Installed beta.7/build51 with game closed; independent binary, personal INI and EXE hashes passed. INI byte-identical; rollback uses existing beta.6 ZIP, no new mod/config backup. No game launch by agent. Frame-generation setting unknown; no game settings changed.
+
+Menu retains the validated ImGui interface while removing global frame serialization and per-frame log flooding, with allocator/upload slot ownership paired. Weapons / Runtime Discovery now shows 18 resource-backed Experimental IDs outside the established weapon/loadout catalog. Explicit Refresh current-level discovery uses the existing read-only index; tests without active source reject before native queuing, unknown live sources keep the existing manual test route. Resource identity is not delivery, not proof of introduction by the latest patch and not a proven golden-SMG label. Existing AUTO/F3/F4/native primitives/profiles/INI remain preserved.
+
+Test sustained visible menu, scrolling/clicks, repeated close/reopen and a pause/load transition. Then refresh discovery and report selected RID, source availability and actual item received for experiments. Only accept smoothness/weapon identity after this real trial; do not promote stable yet.
+
+Download: https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/v0.9.9-beta.7/Q-Protocol_v0.9.9-beta.7.zip
+
+## 2026-12-13 — beta.7 per-frame menu and experimental discovery
+
+User confirms beta.6 gameplay appears functional but menu lags/flickers and asks to reuse a simple working interface. The live journal repeatedly alternates GPU-busy/deferred and caught-up/resumed at consecutive fence values: the global last-submission gate serializes overlay frames and emits synchronous log writes nearly every image. Preserve the accepted ImGui layout, floating window/input and A26 queue binding; correct frame ownership rather than replacing gameplay or adding another UI framework.
+
+Beta.7/build51 gates only the current backbuffer allocator fence and explicitly selects that same backbuffer's upload-buffer slot in the existing First Debug ImGui backend. This protects both resources across skipped frames/close/reopen while allowing another free slot to render. Device loss and unsafe same-slot reuse remain rejected. Pending-frame diagnostics are limited to one summary per five seconds; no per-frame busy/resume pair. CPU pipeline sequence, native D3D12 software-queue and actual backend selection tests complement the existing menu/layout/input checks. Physical GPU/menu continuity still needs the maintainer's trial.
+
+Requested weapon experiments reuse Weapons / Runtime Discovery. Eighteen firearm TEMP identities outside the current weapon catalog were verified against their path hashes and installed RPKG indexes, with no deletion recorded. They are added as Experimental in that panel only, not AUTO/loadout defaults or personal INI. Their live-source availability is explicit; absent sources reject immediately without queuing native work. Unknown live IDs remain visible/testable through the existing route. An explicit read-only refresh rebuilds the existing graph index once on request. No native resource loader, guessed ID or automatic experiment was introduced.
+
+The requested new-EXE scan was actually run against the exact supported executable and preserved November executable, including display/native-rotated byte forms and text forms. All 18 candidate IDs and 31 known-catalog controls have zero literal hits in the new EXE. Candidate identity is established from resources, not invented from unrelated EXE constants; absence from the existing catalog is not proof of introduction by this patch. Gold-SMG visual correspondence is unproven, but the maintainer explicitly authorizes testing unknown experimental IDs and does not need to equip it first. See evidence/dec2026/beta7-executable-rid-scan.json and beta7-experimental-candidates.json.
+
+Status: IMPLEMENTED / EXPERIMENTAL, full CI pending; no installation or gameplay acceptance. Weapon/source/player/AUTO/ASM/compatibility/defaults remain protected by tools/verify_dec2026_beta7_scope.py. Next: finish CI/package checks, publish/install candidate with INI preserved, then test sustained menu/close/reopen and report RID plus actual result for experiments.
+
+## 2026-12-13 — beta.6 menu correction published and installed
+
+CONSTRUIT / CONTROLE / EXPERIMENTAL, in-game reopening acceptance pending. Frozen final source cc4e907a7f6d1b3f3d2172675ffae8d407b30b11, full CI 49095628457 and publication 49095902619 succeeded. Eleven fence CPU checks and native software D3D12 queue test pass, as do the existing full weapon/source/player/AUTO/ASM/controller/updater/menu-bootstrap/export/dependency checks. Public tag, ZIP, compatible manifest and actual updater download/extraction verified; old EXEs and stable channel exclude beta.6, current build not reoffered. Stable Latest remains v0.9.8.
+
+Two-file root ZIP 649934 bytes, SHA-256 dfc91d6fae939e8c59db147814dfe953d07c8467e353601f061d1dadb4d4bb13. Installed beta.6/build50 with game closed; independently verified binaries, personal INI and EXE. INI byte-identical; rollback uses existing beta.5 ZIP, no additional mod/config backup. No game launch by agent. Delivery, source links, AUTO and catalogs preserved from beta.5. Resource-only additive catalog prototype was NOT shipped. Golden-SMG identity remains an explicit pending task because no distinct ID/appearance correspondence is proven; maintainer cannot equip it for a live comparison.
+
+Test: open menu, leave it rendered, close/reopen repeatedly, then check after pause/loading; verify AUTO/F3/F4 remain intact. Inspect defer/resume trace and actual rendering before marking VALIDATED. BurstPistol already exists (Experimental list filter); AssaultRiflePirate is the existing AK47 candidate. No guessed duplicate added.
+
+Download: https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/v0.9.9-beta.6/Q-Protocol_v0.9.9-beta.6.zip
+
+## 2026-12-13 — beta.6 release scope narrowed after weapon clarification
+
+Maintainer cannot equip the golden SMG for a targeted identity read. Its weapon-vs-appearance identity remains unproven from current offline paths/indexes. Keep it as an explicit pending task, do not invent its RID. Requested AK47 and burst-pistol candidates already exist as AssaultRiflePirate and BurstPistol; AK visual identity remains to cross-check, while BurstPistol exact resource path is firearm_instance_burstpistol_3round_a. Do not mark new hardware/gameplay tests accepted without feedback.
+
+The five generic resource-only candidates do not replace this request. Their index/path evidence remains in evidence/dec2026/additional-firearms.json, but remove their automatic catalog merge from the release candidate: no new loaded source graphs or delivery are established for them. The unshipped additive UI tests/code are retired; preserve the accepted 31-firearm catalog, personal INI and gameplay implementation. Beta.6 build50 contains only the menu GPU-fence correction and its CPU/native-WARP tests. Its predecessor CI 49095375118 passed, including the additive prototype; final narrowed source is rebuilt before publication. No candidate beta.6 was installed/published yet.
+
+A previous documentation write used Windows default encoding and truncated the current-state file; its entire preceding content has been recovered from Git and normalized to UTF-8. Historical content remains cumulative. This affects no shipped binaries.
+
+## 2026-12-13 — catalog candidates and golden SMG target
+
+The maintainer identifies the requested addition as a golden submachine gun, with AK47 and burst pistol likely already listed. Prioritize that identity; do not present generic resource candidates as its replacement. Five extra named firearm TEMP resources were audited locally (M4, MP5, WaltherPPK, GreenwaySniperRifle, ServicePistolSilenced); identity/presence is not a loaded graph or delivery. New entries remain Experimental and are merged without overwriting personal aliases/RIDs/roles/statuses or writing on load. Only explicit Save persists missing catalog records. Menu tests cover old-INI preservation, filters and overrides. First beta.6 CI hit a Windows max macro collision; fixed using macro-safe numeric_limits syntax. Failed CI was not published/installed.
+
+## 2026-12-13 — beta.5 weapons accepted in this test; beta.6 menu fence correction
+
+User reports only the menu remains broken and requests new weapons in the lists. Actual beta.5 log now has 40 linked graphs and three confirmed AUTO inventory receipts, including silenced Q-Pistol; preserve this delivery implementation. This is session/profile evidence, not acceptance of every mission, ammo quantity or experimental lab method. Initial graph scan took 2297 ms; later scan 47 ms.
+
+Menu failure is demonstrated independently: verified presenting DIRECT queue, successful initialization and initial submitted frames; Render.FrameFence waits 1500 ms for fence9 while completed8, then permanently disables the renderer. Later toggle requests arrive but are refused because rendererDisabled=1. No device-loss sentinel is recorded. Beta.6/build50 polls instead of waiting inside Present: pending GPU work skips the menu frame and returns to original Present, preserving progress and allowing a later frame to recover. Device removal, signal/reset failures and resize/shutdown safety remain guarded. The poll requires completion of all previous overlay submissions, protecting both command allocator and the independent ImGui upload-buffer ring when visibility/backbuffer selection skips frames. Native backend, queue selection, gameplay/source/AUTO/input/updater/default INI remain unchanged.
+
+Goal: open/close/reopen menu after sustained rendering without permanent timeout disable, while AUTO/manual behavior remains intact. CPU state sequence and real software D3D12 DIRECT-queue tests cover pending dependency, no resource reset while pending, later completion/reuse and device-loss classification. CI/WARP do not validate the user's physical GPU or in-game reopening.
+
+Separate catalog task: current snapshot contains 40 RIDs, one uncatalogued. The current public TEMP table leaves its name empty; local resource references point to G2 glasses/outfit/gadget definitions, not a firearm identity. Do not invent a weapon label or inject it into weapon roles. Asked maintainer for new in-game weapon names; additions remain pending that identity evidence. Existing 31 firearms/10 runtime entries, personal bindings/profiles and defaults preserved.
+
+Status: beta.5 is the runtime reference for this correction; stable v0.9.8 remains separate. beta.6 IMPLEMENTED / EXPERIMENTAL, full CI pending. No new installation or game launch yet. See evidence/dec2026/beta5-menu-runtime.json.
+
+## 2026-12-12 — beta.5 built, checked, published and installed
+
+CONSTRUIT / CONTROLE / EXPERIMENTAL, not validated in game. Full CI 49001052944 and publication 49001345648 succeeded, frozen source a9d09856740412fcf9e0344e3180e3c4d1e2306d. The revised 19 source-interface CPU checks and remaining complete pipeline passed. Exact supported-EXE guards and RTTI checked privately. Public tag/ZIP/manifest and actual beta updater discovery/download/extraction verified; current build not reoffered, stable channel and preceding EXEs exclude this candidate. Stable Latest remains v0.9.8.
+
+Two-file root ZIP: 649851 bytes, SHA-256 95970f2844948b64cf1a70941fa74179465873aab07d174147a151b59960a9e3. Installed build49 while game closed; independent binary, personal INI and EXE hashes passed. INI byte-identical; rollback uses existing beta.4 ZIP, no new mod/config backup. No game launch by agent. Menu-reopen failure remains unproven: toggle-request and scan-duration logging added, renderer/input behavior retained.
+
+Next controlled test: enter a playable mission without F3/F4 and observe AUTO, then F3 once if absent; check actual three weapons including silenced Q-Pistol. Open, close, reopen the menu with its configured key. Preserve the journal and compare linked graphs, native receipts, scan timing and toggle traces; validate story and Tac Sim separately. See evidence/dec2026/v0.9.9-beta.5-verification.json.
+
+Download: https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/v0.9.9-beta.5/Q-Protocol_v0.9.9-beta.5.zip
+
+## 2026-12-12 — beta.4 weapon failure confirmed; beta.5 interface correction
+
+User rejects beta.4: very slow, menu no longer reappeared, weapons absent. Actual beta.4/build48 log accepts the EXE, reports PLAYER PLAYABLE, starts AUTO, but still finds zero linked graphs. A bounded read-only live snapshot found 42 source bindings, all with valid generations; 41 cache pointers identify the secondary ZDynamicGameplaySpawnerItemEntryEntity interface (vtable 0x02F9A350), not its primary vtable 0x02F9A180. The remaining entry is humanoid and must remain excluded. Exact-EXE RTTI confirms the same weapon type/hierarchy with complete-object offset 0xA8 for the cached interface, zero for the primary object. Beta.4 incorrectly compared these two distinct vtables; its test fixture reproduced the mistaken identity.
+
+Beta.5/build49 normalizes only the supported weapon interface to its complete object, requiring both exact vtables plus generation and coherent rereads. No raw-reference fallback, changed RID, forced readiness, native call redesign or bypass. Tests now model separate primary/interface pointers and reject humanoid, wrong/absent cache, primary-as-interface, stale generation and mutation. Native grant/AUTO/player/render/input/updater/INI behavior preserved. Added scan-duration and overlay-toggle-request logging only: menu failure remains unresolved, not claimed fixed. No game restart by the agent. See evidence/dec2026/beta5-source-interface.json and tools/verify_dec2026_source_interface.py.
+
+Goal: restore graph linking and actual AUTO/F3/F4 receipt on Steam27297822; criterion is physical weapon receipt, not discovery alone. Build status: implementation ready for CI, EXPERIMENTAL, not validated. Accepted behavior base remains v0.9.8 on old game; beta.4 retained as rejected experimental evidence. Two-file root ZIP, no personal INI overwrite. Next: full CI/package checks, then controlled story/Tac Sim and menu reopen trials.
+
+## 2026-12-12 — beta.4 build 48 published and installation verified
+
+CONSTRUIT / CONTROLE / EXPERIMENTAL, not gameplay validated. Accepted behavior base remains v0.9.8. Candidate source b5048bf4e35a08712b1fe0e086ccafbaefde4e6a, branch experiment/v0.9.9-dec2026-remap. Full build 48817896600 and publication 48818659305 succeeded. Public package and actual updater download/extraction verified; stable Latest remains v0.9.8. Two-file root ZIP: 649712 bytes, SHA-256 45430f0f546917c278462c6434e50eb2e50dc593b4d544ef2d878b399636758f.
+
+Installation receipt and independent installed hashes confirm build 48 on Steam 27297822 / EXE 1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25. Personal INI remains byte-identical. Existing beta.3 ZIP supplies rollback; no additional mod/config backup was made. No game launch by the agent. Existing journal belongs to beta.3, not beta.4.
+
+Next test: load a controllable mission without F3/F4 and observe AUTO; if absent, press F3 once and report received weapons, including silenced Q-Pistol. Then check F4 and F1/menu. Story and Tac Sim remain separate gameplay checks. Native creation/session/AUTO logic and compatibility gates preserved; lab G1/G2/D1/D2 remains experimental. See evidence/dec2026/v0.9.9-beta.4-verification.json.
+
+## 2026-12-11 — Steam 27297822 hotfix / beta.4 build 48
+
+Maintainer finished the next Steam update. Installed EXE copied and verified: 1.4.0.0, SHA 1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25, Steam 27297822. Only EXE preservation requested for the game-update operation; no mod/config backup retained for that operation, no game writes. The successful but uninstalled/unpublished source-binding candidate build 47 is retained in Git/CI; build 48 keeps the beta.4 version and source repair, retargeting exact native locations to the new EXE. Private PE checks (48 byte checks, eight links) and strict relocation-only source audit pass. Full build in CI; no new gameplay validation or installation. See docs/V099_BETA4_SOURCE_BINDINGS.md and evidence/dec2026/native-map-1.4.27297822.json.
+
+## 2026-12-11 — beta.4 repairs 1.4 source links
+
+Maintainer confirms beta.3 F1 and menu only. Actual log confirms playable player and 41 RID entries/42 spawners but ZERO linked graphs, causing shared weapon requests to fail before native creation. The 1.4 source vector is 24-byte cached bindings, not beta.3's retained 16-byte raw references. Repaired only source linking with generation/type/coherent-read checks; native grant/session/AUTO/ASM/render/input/defaults preserved. Full build in CI; game result pending. See docs/V099_BETA4_SOURCE_BINDINGS.md. Raw log retained privately, sanitized evidence in evidence/dec2026/beta4-source-bindings.json.
+
+## 2026-12-11 — beta.3 installed after incompatible beta.2 diagnosis
+
+The maintainer reports that the mod is no longer loaded. Live local DXGI log confirms QProtocol.asi loaded successfully; the mod log identifies beta.2/build 45 and its explicit 1.4 executable rejection. The compatible beta.3 had been published but not installed. With the game closed, installed the verified beta.3/build 46 pair into the current Retail directory on P:, preserving a verified backup of beta.2 and byte-identical personal INI. Independent post-install hashes match the frozen release; the installed game EXE matches supported 1.4 SHA f1fea9ff7bb4f5b8e374e688b24a66cab4655e4acdc3c86bca4205e4b0c2106b. Private installation receipt retained under backups. No game launch or gameplay acceptance: next launch must verify the new build log, startup/readiness and established F3/F4/AUTO/F1 behavior before lab trials.
+
+## 2026-12-11 — 1.4 remap beta.3 published for testing
+
+Game 1.4.0.0/Steam 27254960 executable saved and matched to the installed EXE: f1fea9ff7bb4f5b8e374e688b24a66cab4655e4acdc3c86bca4205e4b0c2106b. Port isolated in experiment/v0.9.9-dec2026-remap. Native event layouts, dynamic source RID and virtual slots, LTK instruction/register ABI and gameplay epilogue adapted; original compatibility checks refreshed, not bypassed. Private PE audit: 46 byte-range checks and eight pointer links pass. Full CI 48746786889 and publication 48747408972 succeeded, frozen source 38d6d57. Public ZIP/tag/manifest and real updater compatibility/download/extraction checks passed, including old-EXE exclusion. Game acceptance pending; no installation. See [December contract](docs/DEC2026_GAME_UPDATE_REMAP.md). Stable accepted v0.9.8 and experimental beta.2 artifacts retained.
+
+## 2026-12-04 — native weapon lab beta.2 published for testing
+
+The maintainer requests concrete alternative spawn/drop trials. G1/G2 create an owned candidate and publish world placement; D1 requests world transfer of the equipped instance; D2 submits an isolated HumanDrop request with an explicit missing-unequip caveat. Equipped lookup now uses character+200 for inventory+E0 and separately checks runtime-player membership. Native calls are gated, one-shot and isolated from accepted grants/AUTO. See [method contract](docs/V099_NATIVE_WEAPON_LAB.md). Build 47422919066 and prerelease publication 47423324184 succeeded, source c6f4fc7. Public two-binary ZIP, tag, actual updater discovery/download/extraction/channel behavior checked against the saved supported EXE. No gameplay validation or installation. See evidence/v0.9.9-beta.2-verification.json.
+
+## 2026-12-03 — v0.9.9-beta.1 integration candidate
+
+Controller semantic routing and optional persistent simple/chord bindings implemented from accepted v0.9.8. Ground/drop controls are explicit diagnostic requests only: native handlers remain unavailable. This is partial implementation, not ground/drop gameplay. No stable promotion or local installation. See [integration contract](docs/V099_INTEGRATION_TEST.md). Full CI 47134756112 succeeded; frozen source 5e6e107, publication 47135234621. Public ZIP and actual updater discovery/download/hash/channel checks passed against the saved supported EXE. Current game installation is not verified. See evidence/v0.9.9-beta.1-verification.json.
+
 # Q Protocol — Project State
 
 ## 2026-11-06 — v0.9.8 stable published on main

@@ -1,0 +1,65 @@
+{
+  "build": 50,
+  "status": "experimental; not game-validated",
+  "files": {
+    "dxgi.dll": {
+      "size": 138240,
+      "sha256": "6b8376237a195a58a58921f10e2ee8b5163add164509d675285c477b310afbb1"
+    },
+    "QProtocol.asi": {
+      "size": 1154048,
+      "sha256": "d316e4adf059b060017a02fe2af696128d3adb82c49cc989973424d237536727"
+    }
+  },
+  "package": "Q-Protocol_v0.9.9-beta.6.zip",
+  "size": 649934,
+  "sha256": "dfc91d6fae939e8c59db147814dfe953d07c8467e353601f061d1dadb4d4bb13",
+  "source": "cc4e907a7f6d1b3f3d2172675ffae8d407b30b11",
+  "build_run": 49095628457,
+  "tag": "v0.9.9-beta.6",
+  "supported_exe": "1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25",
+  "installed": true,
+  "game_started": false,
+  "gameplay_validated": false,
+  "publish_run": 49095902619,
+  "prerelease": true,
+  "base_runtime": "beta.5/build49: user reports only menu broken; three AUTO inventory receipts confirmed in tested session",
+  "stable_base": "v0.9.8 on old game",
+  "changes": "nonblocking overlay GPU fence gate only",
+  "preserved": "native grant/source/AUTO/player/ASM/queue selection/input/backend/catalog/updater/default INI",
+  "checks": {
+    "private_exact_pe_guards": 48,
+    "private_pointer_links": 8,
+    "overlay_fence_cpu": 11,
+    "native_d3d12_software_queue": "passed",
+    "native_source_bindings": 19,
+    "gameplay_ltk_actual_x64_cpu": 28,
+    "auto_actual_x64_cpu": 11,
+    "native_player": 14,
+    "playable_runtime": 56,
+    "native_inventory": 43,
+    "owned_auto": 21,
+    "world_lab": 13,
+    "controller_edges": true,
+    "menu_fresh_ini_roundtrip": true,
+    "updater_transactions": 19,
+    "public_zip_crc_root_amd64_sha256": true,
+    "compatible_beta_discovery": true,
+    "actual_public_download_extract": true,
+    "current_build_not_reoffered": true,
+    "stable_channel_excludes_beta": true,
+    "preceding_executables_excluded": true,
+    "tag_matches_frozen_source": true,
+    "stable_latest": "v0.9.8"
+  },
+  "limits": [
+    "No beta.6 in-game menu recovery test yet.",
+    "Golden SMG identity unproven; no guessed catalog entry shipped.",
+    "Five generic resource-only candidates audited but excluded from this release.",
+    "Current personal INI/bindings are authoritative."
+  ],
+  "personal_ini_unchanged": true,
+  "independent_installed_hashes_pass": true,
+  "extra_mod_or_config_backups_created": false,
+  "rollback": "existing verified beta.5 ZIP"
+}

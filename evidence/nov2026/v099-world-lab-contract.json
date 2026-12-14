@@ -1,0 +1,53 @@
+{
+  "status": "OFFLINE_CONTRACT_AND_EXPERIMENTAL_IMPLEMENTATION_NOT_GAME_VALIDATED",
+  "exe_sha256": "f92c0e8600aa3b692a437f2c0795068f509db1a73a4794b619e6d60bd5d35c43",
+  "world_event": {
+    "event": "0x19D",
+    "owner_global": "0x06453CE0",
+    "context_offset": "0x1C3B8",
+    "pending_vector_offset": "0x1C458",
+    "packet_size": 48,
+    "item_offset": 0,
+    "rotation_offset": 16,
+    "position_offset": 32,
+    "insert_rva": "0x0054D1F0",
+    "notify_rva": "0x012A8A10",
+    "context_ctor_rva": "0x014A2F00",
+    "pending_transfer_rva": "0x00593EB0",
+    "reader_rva": "0x01AC4FE0",
+    "reader_call_rva": "0x01AB937A",
+    "consume_loop_rva": "0x01AB93C0",
+    "ownership_processing_rva": "0x016E7C90",
+    "transform_call_rva": "0x01AB94CE"
+  },
+  "equipped": {
+    "selected_branch_rva": "0x015C49E6",
+    "key_source": "local character +0x200, revalidated against published identity.player",
+    "table": "root +0x38 -> inventory +0xE0",
+    "cross_checks": [
+      "IItem ID registry and generation",
+      "runtime player inventory membership",
+      "same equipped slot and actor after read"
+    ],
+    "prior_probe_error": "Using runtime player ID for the humanoid keyed equipped table did not establish the equipped instance."
+  },
+  "drop_primitive": {
+    "method": "EXPERIMENTAL isolated request; prior TryUnequip not reproduced",
+    "producer_rva": "0x02439780",
+    "insert_rva": "0x014F06F0",
+    "owner_global": "0x06453D40",
+    "container_offset": "0x8C0",
+    "packet_dwords": [
+      "0",
+      "character+0x200",
+      "0",
+      "registered equipped IItem ID",
+      "global 0x06703448"
+    ],
+    "limits": [
+      "Actor and item domains mapped from the observed producer and typed current-character inventory path; player outcome not validated.",
+      "AI producer schedules TryUnequip before HumanDrop; isolated request can fail.",
+      "No task status or event publication is considered recoverable drop success."
+    ]
+  }
+}

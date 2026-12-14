@@ -1,0 +1,76 @@
+name: Publish verified v0.9.9-beta.6 beta artifact
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/v0.9.9-dec2026-remap]
+    paths: [".github/workflows/publish-v099-beta6.yml"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/experiment/v0.9.9-dec2026-remap'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check frozen source and successful full build
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $source = 'cc4e907a7f6d1b3f3d2172675ffae8d407b30b11'
+          git diff --exit-code $source HEAD -- src config updater tests tools .github/workflows/build-v099-dec2026.yml
+          if ($LASTEXITCODE -ne 0) { throw 'Source changed after reviewed build' }
+          $run = gh api repos/${{ github.repository }}/actions/runs/49095628457 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $run.head_sha -ne $source -or $run.conclusion -ne 'success' -or $run.status -ne 'completed') {
+            throw 'Frozen v0.9.9-beta.6 full build not verified successful'
+          }
+      - uses: actions/download-artifact@v4
+        with:
+          name: Q-Protocol_v0.9.9-beta.6
+          run-id: 49095628457
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify ZIP and write compatible beta manifest
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,struct,zipfile
+          from pathlib import Path
+          root=Path('candidate')
+          name='Q-Protocol_v0.9.9-beta.6.zip'
+          data=(root/name).read_bytes()
+          assert len(data)==649934 and hashlib.sha256(data).hexdigest()=='dfc91d6fae939e8c59db147814dfe953d07c8467e353601f061d1dadb4d4bb13'
+          expected={'dxgi.dll':(138240,'6b8376237a195a58a58921f10e2ee8b5163add164509d675285c477b310afbb1'),
+                    'QProtocol.asi':(1154048,'d316e4adf059b060017a02fe2af696128d3adb82c49cc989973424d237536727')}
+          with zipfile.ZipFile(root/name) as archive:
+              assert archive.namelist()==list(expected) and archive.testzip() is None
+              for file,(size,sha) in expected.items():
+                  value=archive.read(file)
+                  assert len(value)==size and hashlib.sha256(value).hexdigest()==sha
+                  assert value[:2]==b'MZ'
+                  pe=struct.unpack_from('<I',value,0x3c)[0]
+                  assert value[pe:pe+4]==b'PE\0\0' and struct.unpack_from('<H',value,pe+4)[0]==0x8664
+          tag='v0.9.9-beta.6'
+          manifest={'schema':1,'build':50,'tag':tag,'exe_sha256':'1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25',
+                    'package':name,'url':f'https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/{tag}/{name}',
+                    'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),
+                    'files':{file:{'size':size,'sha256':sha} for file,(size,sha) in expected.items()}}
+          (root/'QProtocol-update.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
+          print('Verified frozen v0.9.9-beta.6 ZIP and compatible beta manifest; no rebuild.')
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'v0.9.9-beta.6 package/manifest verification failed' }
+      - name: Publish immutable prerelease from frozen source
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = 'v0.9.9-beta.6'
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) { throw 'v0.9.9-beta.6 release exists; refusing overwrite' }
+          git ls-remote --exit-code --tags origin "refs/tags/$tag"
+          if ($LASTEXITCODE -ne 2) { throw 'Tag exists or remote check failed; refusing publication' }
+          gh release create $tag candidate/Q-Protocol_v0.9.9-beta.6.zip candidate/QProtocol-update.json --repo '${{ github.repository }}' --target 'cc4e907a7f6d1b3f3d2172675ffae8d407b30b11' --prerelease --title 'Q Protocol v0.9.9-beta.6 - Steam 27297822 menu fence correction TEST' --notes-file docs/V099_BETA6_MENU_FENCE.md
+          if ($LASTEXITCODE -ne 0) { throw 'v0.9.9-beta.6 beta publication failed' }

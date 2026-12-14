@@ -8,9 +8,11 @@
 
 # Q Protocol — 007 First Light
 
+**v0.9.9 stable promotion**: maintainer-accepted beta.7 for game 1.4 / Steam27297822. See [release notes](packaging/RELEASE_NOTES_V0.9.9.md). Gameplay, menu, bindings and personal INI are preserved; discovery candidates and weapon-lab methods retain their experimental status. Remaining work stays in the cumulative TODO.
+
 Q Protocol is an unofficial PC gameplay patch for **007 First Light** built around a small set of game-native actions and a configurable in-game overlay.
 
-**v0.9.8 is the stable release**, promoted from the maintainer-validated
+**Previous stable baseline: v0.9.8**, promoted from the maintainer-validated
 [beta.4](docs/V098_BETA4_AUTO_ARRIVAL.md) for Steam build 26430236. It preserves
 instant manual delivery, repairs first-arrival AUTO and retains the startup/menu
 correction. See [stable release notes](packaging/RELEASE_NOTES_V0.9.8.md) and
