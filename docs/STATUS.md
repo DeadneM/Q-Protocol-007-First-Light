@@ -1,3 +1,15 @@
+## 2026-12-14 — v0.9.9 stable published from main
+
+VALIDATED baseline: maintainer accepts beta.7 and explicitly authorizes main/release. Stable v0.9.9/build52 is a metadata-only rebuild; no production/config/updater/test changes beyond Version/Build, verified against accepted source56aca25579c43c9168253334620f12355463a329. PR10 merged as b0fe62eaf9e7c69d02df53554249d47abdb7fb1a after release-branch CI49285040636 and PR CI49285122480 succeeded. Full main build/publication49285467913 succeeded; tagv0.9.9 points exactly to that main build and is Latest, non-prerelease.
+
+Public ZIP651700 bytes, SHA-256 631063ff4c2848431746e41d301d65f801672d4eb093669c20c84486beca5ef6, contains only dxgi.dll and QProtocol.asi at root. Downloaded public ZIP/manifest independently verified: CRC, AMD64, exact names/sizes/hashes and stable version string. Actual updater with beta OFF discovers stable build52, both channels agree, public download/extraction passes, current build is not reoffered and older EXEs are excluded. Target stays Steam27297822 / EXE1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25. Existing stable/beta tags retained.
+
+No local installation/game launch performed by this publication. Personal INI/defaults/bindings are unchanged; beta default OFF remains. Resource-only weapon candidates and G1/G2/D1/D2 retain experimental status. Gold-SMG identification and all cumulative follow-up remain deferred per maintainer request; no additional work or blanket experimental-item acceptance inferred.
+
+Release: https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/tag/v0.9.9
+ZIP: https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/v0.9.9/Q-Protocol_v0.9.9.zip
+Evidence: evidence/dec2026/v0.9.9-release-verification.json.
+
 ## 2026-12-14 — v0.9.9 stable promotion authorized
 
 Maintainer reports beta.7 all good and explicitly requests main promotion plus release build; remaining work deferred. Accept the tested gameplay/menu baseline, while resource-only IDs, gold-SMG identity and G1/G2/D1/D2 lab details keep their experimental/TODO status. No blanket validation of each experimental weapon is inferred.

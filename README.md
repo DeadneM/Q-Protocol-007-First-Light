@@ -8,7 +8,7 @@
 
 # Q Protocol — 007 First Light
 
-**v0.9.9 stable promotion**: maintainer-accepted beta.7 for game 1.4 / Steam27297822. See [release notes](packaging/RELEASE_NOTES_V0.9.9.md). Gameplay, menu, bindings and personal INI are preserved; discovery candidates and weapon-lab methods retain their experimental status. Remaining work stays in the cumulative TODO.
+**v0.9.9 stable**: maintainer-accepted beta.7 for game 1.4 / Steam27297822. See [release notes](packaging/RELEASE_NOTES_V0.9.9.md). Gameplay, menu, bindings and personal INI are preserved; discovery candidates and weapon-lab methods retain their experimental status. Remaining work stays in the cumulative TODO.
 
 Q Protocol is an unofficial PC gameplay patch for **007 First Light** built around a small set of game-native actions and a configurable in-game overlay.
 
@@ -23,7 +23,21 @@ correction. See [stable release notes](packaging/RELEASE_NOTES_V0.9.8.md) and
 
 ## Current state
 
-**Q Protocol v0.9.8** is the current stable public release, promoted from the
+**Q Protocol v0.9.9 is the current stable public release**, promoted from the maintainer-accepted beta.7 on 14 December 2026 via [PR10](https://github.com/DeadneM/Q-Protocol-007-First-Light/pull/10).
+
+[Download v0.9.9](https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/v0.9.9/Q-Protocol_v0.9.9.zip) | [Release notes](packaging/RELEASE_NOTES_V0.9.9.md) | [Successful main release build](https://github.com/DeadneM/Q-Protocol-007-First-Light/actions/runs/49285467913)
+
+- Game1.4.0.0 / Steam27297822, exact EXE compatibility retained.
+- Accepted native weapon/AUTO delivery and per-backbuffer menu rendering preserved.
+- Runtime Discovery and its 18 resource-backed candidates remain experimental, with current-level availability. No blanket weapon/lab validation or golden-SMG label is inferred.
+- Stable updater offers build52 with beta OFF; existing settings and personal INI/bindings remain authoritative.
+- ZIP root contains only dxgi.dll and QProtocol.asi. Remaining work stays in the cumulative TODO.
+
+The stable rebuild changes only version/build metadata over the accepted beta.7; full production/config/updater/test equivalence and CI/package/updater checks passed. This publication does not install or launch the game.
+
+### Previous stable snapshot — v0.9.8
+
+**Q Protocol v0.9.8** was the previous stable public release, promoted from the
 maintainer-accepted beta.4 on 6 November 2026 through
 [PR #9](https://github.com/DeadneM/Q-Protocol-007-First-Light/pull/9).
 
