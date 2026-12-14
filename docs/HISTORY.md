@@ -1,3 +1,13 @@
+## 2026-12-14 — v0.9.9 stable promotion authorized
+
+Maintainer reports beta.7 all good and explicitly requests main promotion plus release build; remaining work deferred. Accept the tested gameplay/menu baseline, while resource-only IDs, gold-SMG identity and G1/G2/D1/D2 lab details keep their experimental/TODO status. No blanket validation of each experimental weapon is inferred.
+
+Release v0.9.9/build52 changes only version identity over accepted beta.7 source56aca25579c43c9168253334620f12355463a329. tools/verify_v099_release_scope.py compares every production/config/updater/test file to that accepted source and permits only the two metadata substitutions. No native remap, gameplay, UI, input, default INI or compatibility changes. Personal installation is not touched for publication.
+
+Replace main's obsolete v0.9.8 workflow with the complete accepted beta.7 pipeline, then build stable ZIP/manifest. PR/release-branch runs cannot publish; only a fully successful main run can create immutable v0.9.9 and set Latest. ZIP root contains dxgi.dll and QProtocol.asi only. Exact Steam27297822/EXE1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25 compatibility retained. Stable updater build52 supersedes beta.7/build51 with beta option OFF by default unchanged.
+
+Status: user acceptance/authorization recorded; stable compilation, main merge and public release verification pending. Existing stable/beta tags and cumulative TODO are retained.
+
 ## 2026-12-13 — beta.7 built, checked, published and installed
 
 CONSTRUIT / CONTROLE / EXPERIMENTAL, physical-GPU menu smoothness and experimental item results pending. Frozen source 56aca25579c43c9168253334620f12355463a329, full CI 49113398676 and publication 49113734791 succeeded. Per-slot CPU checks23, actual backend selection checks17, real software D3D12 queue and existing full gameplay/source/player/AUTO/ASM/controller/updater/menu/export/dependency checks passed. Private exact-EXE guards checked. Public tag/ZIP/manifest and real updater discovery/download/extraction verified; old EXEs and stable channel excluded, current build not reoffered. Stable Latest remains v0.9.8.
