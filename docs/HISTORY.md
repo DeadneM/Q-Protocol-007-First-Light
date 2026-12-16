@@ -1,3 +1,13 @@
+## 2026-12-16 — game1.4.1 / Steam27382578 remap candidate
+
+Update completed, StateFlags4. Saved/verified only the new EXE for this operation: 1.4.1.0, size66101640, SHA11825f3ef0821c8d527968caf129c7527c3e6f18c13aabd487df387678860e9e, timestamp0x6B1FCF6F, image0x06E8A000. Previous accepted 1.4 EXE1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25 remains privately retained. No game launch, memory writes or game-file changes.
+
+Base: stable v0.9.9/build52 (main3301550, accepted beta.7 behavior). Isolate adaptation in experiment/v0.9.10-game141-remap, candidate v0.9.10-beta.1/build53; stable main/release remain unchanged. Preserve per-frame menu and all accepted player/manual/AUTO/delivery/session/ASM/input/INI behavior. No feature additions or guessed weapon IDs.
+
+Offline matching compares complete/native instruction windows with only RIP and relative call/branch relocations masked. All 48 protected ranges retain instruction/argument/field semantics. Six RTTI type identities and complete-object offsets match, including cached item interface offsetA8. Reflected ZKntPlayerLoadoutEntity name/flags and references to its registry disambiguate relocated data; no global blanket delta. Full gameplay function3793 bytes/884 instructions matches. All referenced native locations are covered without conflicts; 73 native/PE constants reviewed. Exact new-PE verification passes48 byte guards, eight pointer links and LTK force sites. See evidence/dec2026/native-map-1.4.1.27382578.json.
+
+Status IMPLEMENTED / OFFLINE-CHECKED / EXPERIMENTAL, full CI pending, not accepted in game. Goal: restore compatible startup and the same AUTO/manual/F1/menu behavior on the new EXE. Test after build: first arrival AUTO before F3, three actual weapon receipts including silenced Q-Pistol; F3/F4/F1, sustained menu plus close/reopen, then story/Tac Sim and lifecycle checks as separate runtime evidence. Keep experimental resource/lab status unchanged. Package remains two root binaries; personal INI must be preserved. Initial compatible install may require direct pair replacement because old core rejects the new EXE before menu/updater initialization.
+
 ## 2026-12-14 — v0.9.9 stable published from main
 
 VALIDATED baseline: maintainer accepts beta.7 and explicitly authorizes main/release. Stable v0.9.9/build52 is a metadata-only rebuild; no production/config/updater/test changes beyond Version/Build, verified against accepted source56aca25579c43c9168253334620f12355463a329. PR10 merged as b0fe62eaf9e7c69d02df53554249d47abdb7fb1a after release-branch CI49285040636 and PR CI49285122480 succeeded. Full main build/publication49285467913 succeeded; tagv0.9.9 points exactly to that main build and is Latest, non-prerelease.

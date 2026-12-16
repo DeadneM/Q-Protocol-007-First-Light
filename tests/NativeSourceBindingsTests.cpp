@@ -20,12 +20,12 @@ struct Memory {
 };
 constexpr std::uintptr_t base=0x140000000,spawner=0x20000000,begin=0x21000000;
 constexpr std::uintptr_t component=0x22000000,entity=0x23000000,generationTable=0x24000000;
-constexpr std::uintptr_t vt=base+0x02F9A180;
+constexpr std::uintptr_t vt=base+0x02F9C2A0;
 static Memory Good(){
     Memory m;m.Put(spawner+0x18,NativeRange{begin,begin+24});
     m.Put(begin,CharacterBinding{{entity,0x100000005},component+0xA8});
-    m.Put(base+0x05E1B2C8,generationTable);m.Put<std::uint32_t>(generationTable+5*4,1);
-    m.Put(component,vt);m.Put(component+0xA8,base+0x02F9A350);return m;
+    m.Put(base+0x05E1C548,generationTable);m.Put<std::uint32_t>(generationTable+5*4,1);
+    m.Put(component,vt);m.Put(component+0xA8,base+0x02F9C470);return m;
 }
 static unsigned checks=0;
 static void Check(bool yes){++checks;if(!yes){std::printf("Source binding check %u failed\n",checks);std::abort();}}
@@ -37,7 +37,7 @@ int main(){
     // The one-source 24-byte fixture above was rejected by the historical 16-byte gate.
     m=Good();m.Put(spawner+0x18,NativeRange{begin,begin+48});
     m.Put(begin+24,CharacterBinding{{entity+0x100,0x100000006},component+0x100+0xA8});
-    m.Put<std::uint32_t>(generationTable+6*4,1);m.Put(component+0x100,vt);m.Put(component+0x100+0xA8,base+0x02F9A350);r=Read(m);
+    m.Put<std::uint32_t>(generationTable+6*4,1);m.Put(component+0x100,vt);m.Put(component+0x100+0xA8,base+0x02F9C470);r=Read(m);
     Check(r.valid&&r.components.size()==2&&r.components[1]==component+0x100);
     m=Good();m.Put<std::uintptr_t>(component,vt+8);r=Read(m);Check(r.valid&&r.components.empty());
     m=Good();m.Put<std::uint32_t>(generationTable+5*4,2);r=Read(m);Check(r.valid&&r.components.empty());
