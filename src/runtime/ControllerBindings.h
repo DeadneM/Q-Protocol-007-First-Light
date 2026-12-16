@@ -4,6 +4,24 @@
 namespace qp::experimental {
 enum Action : unsigned { Ground, Drop, Ammo, Loadout, Swap, Menu, License, Weapon1, Weapon2, Weapon3, Weapon4, Weapon5, Weapon6, Weapon7, Weapon8, ActionCount };
 struct Binding { std::uint32_t button=0,modifier=0; bool chord=false; };
+// Capture after release; one button on release, or hold one and press a second.
+struct ControllerCapture {
+    bool released=false;
+    std::uint32_t first=0;
+    bool Step(std::uint32_t buttons, Binding& value) {
+        if(!released){released=buttons==0;return false;}
+        if(!first){
+            if(buttons && !(buttons&(buttons-1)))first=buttons;
+            return false;
+        }
+        if(!buttons){value={first,0,false};return true;}
+        const auto second=buttons&~first;
+        if((buttons&first) && second && !(second&(second-1))){
+            value={second,first,true};return true;
+        }
+        return false;
+    }
+};
 struct ControllerEdges {
     std::uint32_t previous=0;
     bool armed=false;

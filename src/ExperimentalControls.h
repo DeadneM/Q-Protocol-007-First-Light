@@ -14,6 +14,11 @@ inline std::wstring ini;
 inline bool enabled=false;
 inline unsigned revision=0;
 inline int controller=0;
+inline bool automatic=true;
+inline std::atomic<int> detected{-1};
+inline int captureAction=-1;
+inline ControllerCapture capture;
+inline ULONGLONG captureDeadline=0;
 inline std::atomic<unsigned> pending{0};
 inline std::atomic<bool> connected{false};
 inline std::atomic<int> result{0};
@@ -26,6 +31,11 @@ inline void Load(const std::wstring& path){
     enabled=GetPrivateProfileIntW(L"ExperimentalController",L"Enabled",0,path.c_str())!=0;
     controller=static_cast<int>(GetPrivateProfileIntW(L"ExperimentalController",L"Index",0,path.c_str()));
     if(controller<0 || controller>3)controller=0;
+    // Keep an explicitly selected legacy slot; new configurations detect it.
+    wchar_t oldIndex[16]{};
+    GetPrivateProfileStringW(L"ExperimentalController",L"Index",L"",oldIndex,16,path.c_str());
+    automatic=GetPrivateProfileIntW(L"ExperimentalController",L"AutoDetect",oldIndex[0]?0:1,path.c_str())!=0;
+    captureAction=-1;
     for(unsigned i=0;i<ActionCount;++i){
         bindings[i].button=GetPrivateProfileIntW(sections[i],L"Button",0,path.c_str());
         bindings[i].modifier=GetPrivateProfileIntW(sections[i],L"Modifier",0,path.c_str());
@@ -40,6 +50,7 @@ inline bool Save(){ // Called with settingsMutex held. Existing sections are unt
     };
     bool ok=put(L"ExperimentalController",L"Enabled",enabled?1u:0u);
     ok=put(L"ExperimentalController",L"Index",static_cast<unsigned>(controller))&&ok;
+    ok=put(L"ExperimentalController",L"AutoDetect",automatic?1u:0u)&&ok;
     for(unsigned i=0;i<ActionCount;++i){
         ok=put(sections[i],L"Button",bindings[i].button)&&ok;
         ok=put(sections[i],L"Modifier",bindings[i].modifier)&&ok;
@@ -62,16 +73,42 @@ inline void Poll(bool ready,bool visible){
     }();
     static ControllerEdges edges;
     static unsigned seen=~0u;
-    std::array<Binding,ActionCount> copy{};bool active=false;int index=0;
+    static int previousIndex=-1;
+    std::array<Binding,ActionCount> copy{};bool active=false;int index=0;bool autoSelect=false;
     {std::unique_lock<std::mutex> lock(settingsMutex,std::try_to_lock);
      if(!lock){edges.armed=false;return;}
-     copy=bindings;active=enabled;index=controller;
+     copy=bindings;active=enabled;index=controller;autoSelect=automatic;
      if(seen!=revision){seen=revision;edges.armed=false;pending.store(0);}}
-    XINPUT_STATE state{};const bool online=get && get(static_cast<DWORD>(index),&state)==ERROR_SUCCESS;
+    XINPUT_STATE state{};bool online=false;
+    if(get && autoSelect){
+        if(previousIndex>=0 && get(static_cast<DWORD>(previousIndex),&state)==ERROR_SUCCESS){index=previousIndex;online=true;}
+        else for(int slot=0;slot<4;++slot)if(get(static_cast<DWORD>(slot),&state)==ERROR_SUCCESS){index=slot;online=true;break;}
+    }else if(get)online=get(static_cast<DWORD>(index),&state)==ERROR_SUCCESS;
+    const int selected=online?index:-1;
+    const bool deviceChanged=selected!=previousIndex;
+    if(deviceChanged){edges.armed=false;pending.store(0);}
+    previousIndex=selected;detected.store(selected);
     connected.store(online);
     std::uint32_t buttons=state.Gamepad.wButtons;
     if(state.Gamepad.bLeftTrigger>128)buttons|=0x10000;
     if(state.Gamepad.bRightTrigger>128)buttons|=0x20000;
+    {std::unique_lock<std::mutex> lock(settingsMutex,std::try_to_lock);
+     if(!lock){edges.armed=false;return;}
+     if(captureAction>=0){
+         edges.armed=false;pending.store(0);
+         if(deviceChanged)capture={};
+         if(!visible || GetTickCount64()>=captureDeadline){captureAction=-1;result.store(7);}
+         else if(!online)capture={};
+         else {
+             Binding value;
+             if(capture.Step(buttons,value)){
+                 bindings[static_cast<unsigned>(captureAction)]=value;
+                 enabled=true;captureAction=-1;++revision;
+                 result.store(Save()?6:5);
+             }
+         }
+         return;
+     }}
     const unsigned actions=edges.Step(buttons,online,active,ready&&!visible,copy);
     if(!ready)pending.fetch_and(1u<<Menu);
     pending.fetch_or(actions);

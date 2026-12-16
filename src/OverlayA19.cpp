@@ -2168,14 +2168,39 @@ void DrawExperimentalTab() {
     const int message=result.load();
     if(message==4)ImGui::TextUnformatted("Controller settings saved.");
     if(message==5)ImGui::TextUnformatted("Controller settings could not be saved.");
+    if(message==6)ImGui::TextUnformatted("Binding assigned and controller enabled. Settings saved.");
+    if(message==7)ImGui::TextUnformatted("Assignment cancelled; previous binding kept.");
     ImGui::Separator();
     ImGui::TextUnformatted(connected.load()?"XInput controller connected":"No XInput controller detected");
     ImGui::TextWrapped("Game controls are not intercepted. A mapped button may still activate its normal game action.");
     std::lock_guard<std::mutex> lock(settingsMutex);
     bool changed=ImGui::Checkbox("Enable controller bindings",&enabled);
-    changed=ImGui::SliderInt("Controller index",&controller,0,3)||changed;
+    changed=ImGui::Checkbox("Detect controller automatically",&automatic)||changed;
+    if(!automatic)changed=ImGui::SliderInt("Controller index",&controller,0,3)||changed;
+    if(detected.load()>=0)ImGui::Text("Connected controller slot: %d",detected.load());
+    ImGui::TextWrapped("Click Assign, release all buttons, then press and release one button. For a combination, hold one button and press another. Assignments are saved automatically and enable controller bindings.");
+    if(captureAction>=0){
+        ImGui::Text("Waiting for: %s (15 seconds)",names[captureAction]);
+        if(ImGui::Button("Cancel assignment")){captureAction=-1;result.store(7);}
+    }
     for(unsigned i=0;i<ActionCount;++i){
         ImGui::PushID(static_cast<int>(i));ImGui::Separator();ImGui::TextUnformatted(names[i]);
+        auto label=[](std::uint32_t mask){
+            for(int n=0;n<17;++n)if(buttonMasks[n]==mask)return buttonNames[n];
+            return "Unknown button";
+        };
+        if(bindings[i].chord)ImGui::Text("%s + %s",label(bindings[i].modifier),label(bindings[i].button));
+        else ImGui::TextUnformatted(label(bindings[i].button));
+        if(ImGui::Button("Assign")){
+            captureAction=static_cast<int>(i);capture={};
+            captureDeadline=GetTickCount64()+15000;pending.store(0);result.store(0);
+        }
+        ImGui::SameLine();
+        if(ImGui::Button("Clear")){
+            captureAction=-1;bindings[i]={};++revision;
+            result.store(Save()?4:5);
+        }
+        if(ImGui::TreeNode("Advanced assignment")){
         changed=ImGui::Checkbox("Combination",&bindings[i].chord)||changed;
         auto choose=[&](const char* label,std::uint32_t& value){
             int selected=0;
@@ -2187,6 +2212,8 @@ void DrawExperimentalTab() {
         if(bindings[i].chord)changed=choose("Hold modifier",bindings[i].modifier)||changed;
         if(bindings[i].chord && bindings[i].button && bindings[i].button==bindings[i].modifier)
             ImGui::TextUnformatted("Choose different action and modifier buttons.");
+        ImGui::TreePop();
+        }
         for(unsigned j=0;j<i;++j)if(bindings[i].button && bindings[i].button==bindings[j].button &&
             bindings[i].chord==bindings[j].chord && (!bindings[i].chord || bindings[i].modifier==bindings[j].modifier))
                 ImGui::TextUnformatted("Duplicate assignment: neither action will run.");

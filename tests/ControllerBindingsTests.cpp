@@ -4,6 +4,19 @@
 using namespace qp::experimental;
 static void Check(bool value){if(!value)std::abort();}
 int main(){
+    ControllerCapture capture;Binding value{8,0,false};
+    Check(!capture.Step(1,value)); // Ignore held button at capture start.
+    Check(!capture.Step(0,value));
+    Check(!capture.Step(2,value));
+    Check(capture.Step(0,value) && value.button==2 && !value.chord);
+    capture={};Check(!capture.Step(0,value));
+    Check(!capture.Step(0x100,value));
+    Check(capture.Step(0x1100,value) && value.button==0x1000 && value.modifier==0x100 && value.chord);
+    capture={};Check(!capture.Step(0,value));
+    Check(!capture.Step(3,value)); // Ambiguous simultaneous press is not guessed.
+    Check(!capture.Step(0,value));
+    Check(!capture.Step(0x10000,value));
+    Check(capture.Step(0,value) && value.button==0x10000 && !value.chord);
     std::array<Binding,ActionCount> b{};b[Ground]={1,0,false};b[Drop]={1,2,true};b[Menu]={4,0,false};
     ControllerEdges e;
     Check(e.Step(1,true,true,true,b)==0); // Connection with held button.

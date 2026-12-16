@@ -55,13 +55,20 @@ int main() {
     if(read()!=personal)return 17;
     qp::experimental::Load(ini.wstring());
     if(qp::experimental::enabled) return 8;
+    if(!qp::experimental::automatic) return 18; // New INI uses automatic detection.
     {std::lock_guard<std::mutex> lock(qp::experimental::settingsMutex);
      qp::experimental::enabled=true;
+     qp::experimental::automatic=false;qp::experimental::controller=2;
      qp::experimental::bindings[qp::experimental::Loadout]={0x1000,0x100,true};
      if(!qp::experimental::Save()) return 9;}
     qp::experimental::Load(ini.wstring());
     const auto binding=qp::experimental::bindings[qp::experimental::Loadout];
     if(!qp::experimental::enabled || binding.button!=0x1000 || binding.modifier!=0x100 || !binding.chord) return 10;
+    if(qp::experimental::automatic || qp::experimental::controller!=2)return 19;
+    // Legacy manual slot remains authoritative when AutoDetect does not exist.
+    WritePrivateProfileStringW(L"ExperimentalController",L"AutoDetect",nullptr,ini.c_str());
+    qp::experimental::Load(ini.wstring());
+    if(qp::experimental::automatic || qp::experimental::controller!=2)return 20;
     if(read().find("personal settings retained")==std::string::npos) return 11;
     fs::remove_all(dir);
     printf("Menu/bootstrap smoke PASS: 3 viewport sizes, real Updates/Experimental tabs, default INI creation, byte-preserving reuse, experimental discovery/shared request routing and controller settings roundtrip. No game or network.\n");
