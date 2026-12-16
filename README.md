@@ -8,9 +8,7 @@
 
 # Q Protocol — 007 First Light
 
-Experimental game1.4.1 / Steam27382578 adaptation: [v0.9.10-beta.1 TEST](docs/V0910_BETA1_GAME141_REMAP.md). Native locations/guards updated from accepted v0.9.9 with menu/gameplay/INI preserved. Built, checked and installed for testing; new-game acceptance pending. Stable v0.9.9 below remains for its exact supported older EXE.
-
-**v0.9.9 stable**: maintainer-accepted beta.7 for game 1.4 / Steam27297822. See [release notes](packaging/RELEASE_NOTES_V0.9.9.md). Gameplay, menu, bindings and personal INI are preserved; discovery candidates and weapon-lab methods retain their experimental status. Remaining work stays in the cumulative TODO.
+**v0.9.10 stable promotion**: maintainer-accepted1.4.1 beta.1 for Steam27382578. See [release notes](packaging/RELEASE_NOTES_V0.9.10.md). Version metadata only changes from the tested candidate; gameplay, menu, bindings and INI are preserved. Experimental discovery/lab status and remaining TODO are retained.
 
 Q Protocol is an unofficial PC gameplay patch for **007 First Light** built around a small set of game-native actions and a configurable in-game overlay.
 

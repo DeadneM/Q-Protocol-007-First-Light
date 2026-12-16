@@ -1,3 +1,11 @@
+## 2026-12-16 — v0.9.10 stable promotion authorized
+
+Maintainer reports the1.4.1 beta appears OK, then explicitly requests main promotion and release build. Accepted baseline is v0.9.10-beta.1/build53 sourcebbff27580cc18495a2c7f7a33bb59f1510cceb52. Stable v0.9.10/build54 changes version/build metadata only; every production/config/updater/test file is compared to the accepted candidate by tools/verify_v0910_release_scope.py. No native remap, gameplay, menu/input, personal/default INI or compatibility behavior changes.
+
+Main release pipeline is updated to the same full1.4.1 checks and exact-EXE manifest11825f3ef0821c8d527968caf129c7527c3e6f18c13aabd487df387678860e9e / Steam27382578. Branch/PR builds cannot publish; only the successful main build creates immutable stable v0.9.10/Latest. ZIP remains dxgi.dll and QProtocol.asi at root. Existing tags and old-EXE releases remain available. No game installation or launch is included in this publication.
+
+Status: acceptance/authorization recorded; stable CI, main merge and public/updater verification pending. Resource-only IDs and lab methods retain experimental status. All remaining TODO is deferred.
+
 ## 2026-12-16 — v0.9.10-beta.1 published and installed for game1.4.1
 
 CONSTRUIT / CONTROLE / EXPERIMENTAL, new-game runtime acceptance pending. Frozen sourcebbff27580cc18495a2c7f7a33bb59f1510cceb52, full CI49827185460 and publication49828110918 succeeded. All existing x64/native read/AUTO/menu/controller/updater/package checks passed. Exact new EXE48 guard ranges/eight pointer links pass; six RTTI offsets/types retain identity and all guard instruction semantics match except relocations. Existing18 experimental TEMP resources still present with matching path hashes and no deletion recorded.

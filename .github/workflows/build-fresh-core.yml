@@ -1,7 +1,7 @@
-name: Q Protocol v0.9.9 Stable Build and Release
+name: Q Protocol v0.9.10 Stable Build and Release
 on:
   push:
-    branches: [main, release/v0.9.9]
+    branches: [main, release/v0.9.10]
     paths: ["src/**", "tests/**", "tools/**", "config/**", "updater/**", "packaging/**", ".github/workflows/build-fresh-core.yml"]
   workflow_dispatch:
   pull_request:
@@ -12,8 +12,8 @@ jobs:
   build:
     runs-on: windows-latest
     env:
-      QP_BUILD: '52'
-      QP_ARTIFACT: Q-Protocol_v0.9.9
+      QP_BUILD: '54'
+      QP_ARTIFACT: Q-Protocol_v0.9.10
 
     steps:
       - name: Check out repository
@@ -301,9 +301,9 @@ jobs:
       - name: Verify native resolver scope and fail-closed conditions
         shell: pwsh
         run: |
-          python tools/verify_dec2026_executable.py
+          python tools/verify_game141_executable.py
           if ($LASTEXITCODE -ne 0) { throw "Reviewed 1.4 map audit failed" }
-          python tools/verify_v099_release_scope.py
+          python tools/verify_v0910_release_scope.py
           if ($LASTEXITCODE -ne 0) { throw "Scope audit failed" }
 
       - name: Test native player read contract and shared playable session
@@ -319,7 +319,7 @@ jobs:
           if errorlevel 1 exit /b 1
 
       - name: Test owned native creation and inventory read contracts
-        if: env.QP_BUILD == '52'
+        if: env.QP_BUILD == '54'
         shell: cmd
         run: |
           cl /nologo /std:c++20 /O2 /EHsc /W4 /WX /MT tests\NativeInventoryTests.cpp /Fe:dist\NativeInventoryTests.exe
@@ -328,7 +328,7 @@ jobs:
           if errorlevel 1 exit /b 1
 
       - name: Check owned AUTO completion and actual x64 routing
-        if: env.QP_BUILD == '52'
+        if: env.QP_BUILD == '54'
         shell: cmd
         run: |
           cl /nologo /std:c++20 /O2 /EHsc /W4 /WX /MT tests\OwnedAutoSpawnTests.cpp /Fe:dist\OwnedAutoSpawnTests.exe
@@ -608,7 +608,7 @@ jobs:
       - name: Package candidate binaries
         shell: pwsh
         run: |
-          python tools/package_v099.py
+          python tools/package_v0910.py
           if ($LASTEXITCODE -ne 0) { throw "Package verification failed" }
 
       - name: Upload candidate
@@ -617,21 +617,21 @@ jobs:
           name: ${{ env.QP_ARTIFACT }}
           path: |
             dist/${{ env.QP_ARTIFACT }}.zip
-            dist/A52-package-checks.json
+            dist/A54-package-checks.json
             dist/QProtocol-update.json
           if-no-files-found: error
 
 
-      - name: Publish stable v0.9.9 only from the successful main build
+      - name: Publish stable v0.9.10 only from the successful main build
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = 'v0.9.9'
+          $tag = 'v0.9.10'
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) { throw 'Stable release exists; refusing overwrite' }
           git ls-remote --exit-code --tags origin "refs/tags/$tag"
           if ($LASTEXITCODE -ne 2) { throw 'Tag exists or remote check failed; refusing publication' }
-          gh release create $tag dist/Q-Protocol_v0.9.9.zip dist/QProtocol-update.json --repo '${{ github.repository }}' --target '${{ github.sha }}' --latest --title 'Q Protocol v0.9.9 - Game 1.4 compatibility and stable menu' --notes-file packaging/RELEASE_NOTES_V0.9.9.md
-          if ($LASTEXITCODE -ne 0) { throw 'Stable v0.9.9 publication failed' }
+          gh release create $tag dist/Q-Protocol_v0.9.10.zip dist/QProtocol-update.json --repo '${{ github.repository }}' --target '${{ github.sha }}' --latest --title 'Q Protocol v0.9.10 - Game 1.4.1 compatibility and stable menu' --notes-file packaging/RELEASE_NOTES_V0.9.9.md
+          if ($LASTEXITCODE -ne 0) { throw 'Stable v0.9.10 publication failed' }
