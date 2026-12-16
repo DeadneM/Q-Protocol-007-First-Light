@@ -22,7 +22,7 @@ SourceComponents ReadSourceComponents(Reader& read,std::uintptr_t base,std::uint
         (range.end-range.begin)%sizeof(CharacterBinding)||range.end-range.begin>0x10000||
         (!range.begin&&range.end))return result;
     constexpr std::uintptr_t interfaceOffset = 0xA8;
-    const auto interfaceVtable = base + 0x02F9A350;
+    const auto interfaceVtable = base + 0x02F9C470;
     auto primaryEntry = [&](std::uintptr_t cached) -> std::uintptr_t {
         std::uintptr_t cachedVtable = 0, primaryVtable = 0;
         if (cached < interfaceOffset || !read(cached, cachedVtable) ||
