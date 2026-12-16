@@ -1,3 +1,15 @@
+## 2026-12-16 — v0.9.10 stable published from main
+
+Maintainer accepts1.4.1 beta.1 and explicitly authorizes main/release. Stable v0.9.10/build54 changes version/build metadata only over accepted sourcebbff27580cc18495a2c7f7a33bb59f1510cceb52; all other production/config/updater/test bytes verified unchanged. PR11 merged as e8931651e4327275b79abd1459382a9c8a09c787 after branch CI49840767109 and PR CI49840833473 passed. Full main build/publication49841536071 passed. Tagv0.9.10 points exactly to that main build; release is Latest and non-prerelease.
+
+Public ZIP651697 bytes, SHA32b9026c84079e62e4ad14128fb59bce760677d0eb3bc5959668902f91111cf2, contains only dxgi.dll and QProtocol.asi at root. Downloaded ZIP/manifest independently checked: CRC, AMD64, exact names/sizes/hashes and stable version string. Real updater detects build54 with beta OFF, both channels agree, download/extraction passes, current build not reoffered and older EXEs excluded. Target game1.4.1.0 / Steam27382578 / EXE11825f3ef0821c8d527968caf129c7527c3e6f18c13aabd487df387678860e9e. Prior tags/releases retained.
+
+Publication does not install or launch the game. Existing INI/defaults/bindings are preserved; stable is a metadata-equivalent rebuild of the user-accepted beta rather than a new agent gameplay trial. Experimental IDs, gold-SMG identity and G1/G2/D1/D2 keep their prior status. Remaining cumulative TODO stays deferred.
+
+Release: https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/tag/v0.9.10
+ZIP: https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/v0.9.10/Q-Protocol_v0.9.10.zip
+Evidence: evidence/dec2026/v0.9.10-release-verification.json.
+
 ## 2026-12-16 — v0.9.10 stable promotion authorized
 
 Maintainer reports the1.4.1 beta appears OK, then explicitly requests main promotion and release build. Accepted baseline is v0.9.10-beta.1/build53 sourcebbff27580cc18495a2c7f7a33bb59f1510cceb52. Stable v0.9.10/build54 changes version/build metadata only; every production/config/updater/test file is compared to the accepted candidate by tools/verify_v0910_release_scope.py. No native remap, gameplay, menu/input, personal/default INI or compatibility behavior changes.

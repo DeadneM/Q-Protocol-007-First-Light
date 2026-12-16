@@ -1,0 +1,51 @@
+{
+  "version": "v0.9.10",
+  "build": 54,
+  "status": "stable published; maintainer accepted beta.1, metadata-only rebuild",
+  "accepted_beta_source": "bbff27580cc18495a2c7f7a33bb59f1510cceb52",
+  "user_acceptance_date": "2026-12-16",
+  "pr": 11,
+  "release_branch_ci": 49840767109,
+  "pr_ci": 49840833473,
+  "main_source": "e8931651e4327275b79abd1459382a9c8a09c787",
+  "main_build_and_publication_run": 49841536071,
+  "tag_target": "e8931651e4327275b79abd1459382a9c8a09c787",
+  "latest": true,
+  "prerelease": false,
+  "package": "Q-Protocol_v0.9.10.zip",
+  "size": 651697,
+  "sha256": "32b9026c84079e62e4ad14128fb59bce760677d0eb3bc5959668902f91111cf2",
+  "files": {
+    "dxgi.dll": {
+      "size": 138240,
+      "sha256": "4eb1d2557c2aeea5763c9a415d061df5c92a8320c62f26df7d2e641b44131ae0"
+    },
+    "QProtocol.asi": {
+      "size": 1158144,
+      "sha256": "7f7613483e507760a9ff9fbd138d34c47777ec090e631ccc4fc6d4baf2dc66ba"
+    }
+  },
+  "supported_exe": "11825f3ef0821c8d527968caf129c7527c3e6f18c13aabd487df387678860e9e",
+  "game_version": "1.4.1.0",
+  "steam_build": "27382578",
+  "checks": {
+    "all_production_config_updater_test_bytes_equal_accepted_beta_except_version": true,
+    "release_branch_ci_pass": true,
+    "pr_ci_pass": true,
+    "main_ci_and_publication_pass": true,
+    "public_zip_crc_root_amd64_version_sizes_sha256": true,
+    "public_manifest_sha256": true,
+    "tag_matches_main_build": true,
+    "updater_beta_off_discovers_stable": true,
+    "updater_both_channels_agree": true,
+    "updater_public_download_extract": true,
+    "current_build_not_reoffered": true,
+    "older_executables_excluded": true
+  },
+  "game_launched_by_agent": false,
+  "local_game_files_modified_by_agent": false,
+  "limits": [
+    "Stable is metadata-equivalent to user-accepted beta.1, not a fresh live-game trial.",
+    "Experimental weapon IDs and lab methods retain their status; other TODO deferred."
+  ]
+}

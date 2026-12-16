@@ -8,7 +8,7 @@
 
 # Q Protocol — 007 First Light
 
-**v0.9.10 stable promotion**: maintainer-accepted1.4.1 beta.1 for Steam27382578. See [release notes](packaging/RELEASE_NOTES_V0.9.10.md). Version metadata only changes from the tested candidate; gameplay, menu, bindings and INI are preserved. Experimental discovery/lab status and remaining TODO are retained.
+**v0.9.10 stable**: maintainer-accepted1.4.1 beta.1 for Steam27382578. See [release notes](packaging/RELEASE_NOTES_V0.9.10.md). Version metadata only changes from the tested candidate; gameplay, menu, bindings and INI are preserved. Experimental discovery/lab status and remaining TODO are retained.
 
 Q Protocol is an unofficial PC gameplay patch for **007 First Light** built around a small set of game-native actions and a configurable in-game overlay.
 
@@ -23,7 +23,21 @@ correction. See [stable release notes](packaging/RELEASE_NOTES_V0.9.8.md) and
 
 ## Current state
 
-**Q Protocol v0.9.9 is the current stable public release**, promoted from the maintainer-accepted beta.7 on 14 December 2026 via [PR10](https://github.com/DeadneM/Q-Protocol-007-First-Light/pull/10).
+**Q Protocol v0.9.10 is the current stable public release**, promoted from the accepted game1.4.1 beta.1 on16 December2026 via [PR11](https://github.com/DeadneM/Q-Protocol-007-First-Light/pull/11).
+
+[Download v0.9.10](https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/v0.9.10/Q-Protocol_v0.9.10.zip) | [Release notes](packaging/RELEASE_NOTES_V0.9.10.md) | [Successful main release build](https://github.com/DeadneM/Q-Protocol-007-First-Light/actions/runs/49841536071)
+
+- Game1.4.1.0 / Steam27382578, exact EXE compatibility retained.
+- Accepted native player/manual/AUTO delivery, silenced Q-Pistol and per-backbuffer menu rendering preserved.
+- Source/config/updater/test equivalence to beta.1 verified, except version/build metadata.
+- Stable updater offers build54 with beta OFF; existing settings and personal INI/bindings remain authoritative.
+- ZIP root contains only dxgi.dll and QProtocol.asi. Discovery candidates/lab methods retain experimental status; remaining work stays in the cumulative TODO.
+
+Public ZIP/manifest and real updater checks passed. This publication does not install or launch the game; live-game acceptance belongs to the beta.
+
+### Previous stable snapshot — v0.9.9
+
+**Q Protocol v0.9.9 was the previous stable public release**, promoted from the maintainer-accepted beta.7 on 14 December 2026 via [PR10](https://github.com/DeadneM/Q-Protocol-007-First-Light/pull/10).
 
 [Download v0.9.9](https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/v0.9.9/Q-Protocol_v0.9.9.zip) | [Release notes](packaging/RELEASE_NOTES_V0.9.9.md) | [Successful main release build](https://github.com/DeadneM/Q-Protocol-007-First-Light/actions/runs/49285467913)
 
