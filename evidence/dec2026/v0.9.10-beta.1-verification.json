@@ -1,0 +1,68 @@
+{
+  "build": 53,
+  "status": "experimental; not game-validated",
+  "files": {
+    "dxgi.dll": {
+      "size": 138240,
+      "sha256": "003b9542056039a43d4966b961cfa503450df5700edb08bbf604c955121767c7"
+    },
+    "QProtocol.asi": {
+      "size": 1158144,
+      "sha256": "bf44c73c5c34ea512dbbf3429a6ce73e7e1ae63c3da60bbed2b836c268526b3f"
+    }
+  },
+  "package": "Q-Protocol_v0.9.10-beta.1.zip",
+  "size": 651709,
+  "sha256": "48f08dae94dcdbe10ded3a541f1d5d11dd5b5615b338276388a7bc6a792a0e57",
+  "source": "bbff27580cc18495a2c7f7a33bb59f1510cceb52",
+  "build_run": 49827185460,
+  "tag": "v0.9.10-beta.1",
+  "supported_exe": "11825f3ef0821c8d527968caf129c7527c3e6f18c13aabd487df387678860e9e",
+  "installed": true,
+  "game_started": false,
+  "gameplay_validated": false,
+  "prerelease": true,
+  "base_validated": "v0.9.9 / accepted beta.7 behavior",
+  "branch": "experiment/v0.9.10-game141-remap",
+  "steam_build": "27382578",
+  "game_version": "1.4.1.0",
+  "checks": {
+    "private_exact_pe_guards": 48,
+    "private_pointer_links": 8,
+    "rtti_types_same_name_offset": 6,
+    "all_guard_instruction_semantics_equal_except_relocations": true,
+    "native_player": 14,
+    "playable_runtime": 56,
+    "native_inventory": 43,
+    "owned_auto": 21,
+    "auto_actual_x64_cpu": 11,
+    "gameplay_ltk_actual_x64_cpu": 28,
+    "native_source_bindings": 19,
+    "overlay_per_slot_cpu": 23,
+    "actual_imgui_backend_slot_selection_cpu": 17,
+    "native_d3d12_software_queue": "passed",
+    "controller_edges": true,
+    "world_lab": 13,
+    "menu_discovery_and_ini_roundtrip": true,
+    "updater_transactions": 19,
+    "existing_experimental_resource_ids_still_present": 18,
+    "artifact_crc_root_amd64_sizes_sha256_version": true,
+    "public_zip_manifest_and_actual_updater_download_extract": true,
+    "compatible_beta_discovery": true,
+    "current_build_not_reoffered": true,
+    "stable_channel_excludes_beta": true,
+    "all_older_executables_excluded": true,
+    "tag_matches_frozen_source": true,
+    "stable_latest": "v0.9.9"
+  },
+  "limits": [
+    "No game1.4.1 startup/gameplay/menu acceptance yet.",
+    "Same accepted logic retained; source map and synthetic/CPU/software GPU tests are not physical game receipt.",
+    "Old core rejects the new EXE before menu/updater initialization; initial compatible install may require direct pair replacement."
+  ],
+  "publish_run": 49828110918,
+  "personal_ini_unchanged": true,
+  "independent_installed_hashes_pass": true,
+  "extra_mod_or_config_backups_created": false,
+  "rollback": "existing verified accepted beta.7 ZIP; old binaries retain old-EXE compatibility gate"
+}

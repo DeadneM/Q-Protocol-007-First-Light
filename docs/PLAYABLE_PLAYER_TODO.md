@@ -1,3 +1,16 @@
+## 2026-12-16 — v0.9.10-beta.1 published and installed for game1.4.1
+
+CONSTRUIT / CONTROLE / EXPERIMENTAL, new-game runtime acceptance pending. Frozen sourcebbff27580cc18495a2c7f7a33bb59f1510cceb52, full CI49827185460 and publication49828110918 succeeded. All existing x64/native read/AUTO/menu/controller/updater/package checks passed. Exact new EXE48 guard ranges/eight pointer links pass; six RTTI offsets/types retain identity and all guard instruction semantics match except relocations. Existing18 experimental TEMP resources still present with matching path hashes and no deletion recorded.
+
+Public prerelease tag and ZIP/manifest verified; real updater discovers/extracts it only for new1.4.1 EXE11825f3ef0821c8d527968caf129c7527c3e6f18c13aabd487df387678860e9e. Current build not reoffered; older accepted1.4, first1.4 and November EXEs excluded. Stable channel excludes beta; Latest remains v0.9.9. Two-file root ZIP651709 bytes, SHA48f08dae94dcdbe10ded3a541f1d5d11dd5b5615b338276388a7bc6a792a0e57.
+
+Installed build53 with game closed; independently verified binaries, personal INI and new EXE. Personal INI byte-identical. Existing accepted beta.7 ZIP supplies rollback for the replaced pair; no extra mod/config backups created. Only the new EXE was preserved for this game-update operation, and the previous EXE was already retained. No game launch/memory write/native trigger by agent. Old binaries retain their incompatibility gate for this new game; no executable downgrade was attempted.
+
+Test first playable arrival without F3/F4 and observe AUTO, then F3/F4/silenced Q-Pistol and F1. Check sustained menu plus close/reopen and story/Tac Sim as separate actual results. Keep accepted behavior unchanged while verifying only the remap. Experimental IDs/lab remain experimental; no new feature work and no main promotion before acceptance.
+
+Download: https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/v0.9.10-beta.1/Q-Protocol_v0.9.10-beta.1.zip
+Evidence: evidence/dec2026/v0.9.10-beta.1-verification.json.
+
 ## 2026-12-16 — game1.4.1 / Steam27382578 remap candidate
 
 Update completed, StateFlags4. Saved/verified only the new EXE for this operation: 1.4.1.0, size66101640, SHA11825f3ef0821c8d527968caf129c7527c3e6f18c13aabd487df387678860e9e, timestamp0x6B1FCF6F, image0x06E8A000. Previous accepted 1.4 EXE1adc050b41b46e4c8ec7d31d1e48876b03d171853d1b52a77d14bede61a23f25 remains privately retained. No game launch, memory writes or game-file changes.
