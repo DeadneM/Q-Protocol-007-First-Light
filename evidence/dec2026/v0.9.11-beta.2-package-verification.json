@@ -1,0 +1,22 @@
+{
+  "version": "v0.9.11-beta.2",
+  "exe_sha256": "11825f3ef0821c8d527968caf129c7527c3e6f18c13aabd487df387678860e9e",
+  "build": 56,
+  "physicalControllerValidated": false,
+  "source": "d2dffa87d97e2ac9b6a5be6cfcb518ebda1383a8",
+  "ci": 50484052434,
+  "sha256": "78dd9bf6f45b8cd47c132f0eb4892f8ae40d26de780eb5bbd8dc725a5748f5e1",
+  "installed": false,
+  "publication": 50484253812,
+  "files": {
+    "dxgi.dll": {
+      "size": 138240,
+      "sha256": "34c3e6da8f98cc1590b5bfbe1f842cd0bf3ad1e3636626e715ffffa164904bc9"
+    },
+    "QProtocol.asi": {
+      "size": 1166336,
+      "sha256": "b2fe3d70be3d6503c4144b5ff5c93f0f2c90795f9057c3e5849096132c61d8e7"
+    }
+  },
+  "size": 657019
+}
