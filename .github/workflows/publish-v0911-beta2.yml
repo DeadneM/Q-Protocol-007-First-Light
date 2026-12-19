@@ -1,0 +1,78 @@
+name: Publish verified v0.9.11-beta.2 beta artifact
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/v0.9.11-controller-input]
+    paths: [".github/workflows/publish-v0911-beta2.yml"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/experiment/v0.9.11-controller-input'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check frozen source and successful full build
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $source = 'd2dffa87d97e2ac9b6a5be6cfcb518ebda1383a8'
+          git diff --exit-code $source HEAD -- src config updater tests tools .github/workflows/build-controller-capture.yml
+          if ($LASTEXITCODE -ne 0) { throw 'Source changed after reviewed build' }
+          $run = gh api repos/${{ github.repository }}/actions/runs/50484052434 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $run.head_sha -ne $source -or $run.conclusion -ne 'success' -or $run.status -ne 'completed') {
+            throw 'Frozen v0.9.11-beta.2 full build not verified successful'
+          }
+      - uses: actions/download-artifact@v4
+        with:
+          name: Q-Protocol_v0.9.11-beta.2
+          run-id: 50484052434
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify ZIP and write compatible beta manifest
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,struct,zipfile
+          from pathlib import Path
+          root=Path('candidate')
+          name='Q-Protocol_v0.9.11-beta.2.zip'
+          data=(root/name).read_bytes()
+          report=json.loads((root/'A56-package-checks.json').read_text(encoding='utf-8'))
+          assert report['build']==56 and report['package']==name
+          assert len(data)==report['size'] and hashlib.sha256(data).hexdigest()==report['sha256']
+          assert list(report['files'])==['dxgi.dll','QProtocol.asi']
+          expected={file:(record['size'],record['sha256']) for file,record in report['files'].items()}
+          with zipfile.ZipFile(root/name) as archive:
+              assert archive.namelist()==list(expected) and archive.testzip() is None
+              for file,(size,sha) in expected.items():
+                  value=archive.read(file)
+                  assert len(value)==size and hashlib.sha256(value).hexdigest()==sha
+                  assert value[:2]==b'MZ'
+                  pe=struct.unpack_from('<I',value,0x3c)[0]
+                  assert value[pe:pe+4]==b'PE\0\0' and struct.unpack_from('<H',value,pe+4)[0]==0x8664
+          tag='v0.9.11-beta.2'
+          manifest={'schema':1,'build':56,'tag':tag,'exe_sha256':'11825f3ef0821c8d527968caf129c7527c3e6f18c13aabd487df387678860e9e',
+                    'package':name,'url':f'https://github.com/DeadneM/Q-Protocol-007-First-Light/releases/download/{tag}/{name}',
+                    'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),
+                    'files':{file:{'size':size,'sha256':sha} for file,(size,sha) in expected.items()}}
+          (root/'QProtocol-update.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
+          print('Verified frozen v0.9.11-beta.2 ZIP and compatible beta manifest; no rebuild.')
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'v0.9.11-beta.2 package/manifest verification failed' }
+      - name: Publish immutable prerelease from frozen source
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = 'v0.9.11-beta.2'
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) { throw 'v0.9.11-beta.2 release exists; refusing overwrite' }
+          git ls-remote --exit-code --tags origin "refs/tags/$tag"
+          if ($LASTEXITCODE -ne 2) { throw 'Tag exists or remote check failed; refusing publication' }
+          gh release create $tag candidate/Q-Protocol_v0.9.11-beta.2.zip candidate/QProtocol-update.json --repo '${{ github.repository }}' --target 'd2dffa87d97e2ac9b6a5be6cfcb518ebda1383a8' --prerelease --title 'Q Protocol v0.9.11-beta.2 - Unified keyboard and controller Controls TEST' --notes-file docs/V0911_BETA2_UNIFIED_CONTROLS.md
+          if ($LASTEXITCODE -ne 0) { throw 'v0.9.11-beta.2 beta publication failed' }
