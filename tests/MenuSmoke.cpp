@@ -36,6 +36,13 @@ int main() {
         // Also construct the real Updates tab without starting its worker.
         ImGui::NewFrame();ImGui::Begin("Updates test");qp::DrawUpdatesTab();ImGui::End();ImGui::Render();
         ImGui::NewFrame();ImGui::Begin("Experimental test");qp::DrawExperimentalTab();ImGui::End();ImGui::Render();
+        // Exercise the real unified controls table at every tested viewport.
+        ImGui::NewFrame();
+        ImGui::SetNextWindowSize(ImVec2(display.x-20,display.y-20));
+        ImGui::Begin("Controls test");qp::DrawHotkeysTab();
+        const auto* controls=ImGui::GetCurrentContext()->Tables.GetByKey(ImGui::GetID("hotkeys"));
+        if(!controls || controls->ColumnsCount!=3 || controls->CurrentRow!=13)return 21;
+        ImGui::End();ImGui::Render();
         ImGui::NewFrame();ImGui::Begin("Runtime discovery test");qp::DrawRuntimeDiscoveryTab();ImGui::End();ImGui::Render();
         ImGui::DestroyContext();
     }

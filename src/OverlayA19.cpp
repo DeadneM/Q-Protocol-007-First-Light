@@ -2145,6 +2145,89 @@ void DrawWeaponsTab() {
         "Not Working weapons stay hidden");
 }
 
+const char* ControllerButtonLabel(std::uint32_t mask) {
+    for(int n=0;n<17;++n)if(experimental::buttonMasks[n]==mask)return experimental::buttonNames[n];
+    return "Unknown button";
+}
+
+void DrawControllerBinding(unsigned action) {
+    using namespace experimental;
+    std::lock_guard<std::mutex> lock(settingsMutex);
+    ImGui::PushID(static_cast<int>(action));
+    const auto& binding=bindings[action];
+    std::string label=binding.button?ControllerButtonLabel(binding.button):"Assign";
+    if(binding.chord)label=std::string(ControllerButtonLabel(binding.modifier))+" + "+label;
+    if(captureAction==static_cast<int>(action))label="Press a button...";
+    label+="##controller_binding";
+    const float width=(std::max)(60.f,ImGui::GetContentRegionAvail().x-32.f);
+    if(ImGui::Button(label.c_str(),ImVec2(width,0))){
+        captureAction=static_cast<int>(action);capture={};
+        captureDeadline=GetTickCount64()+15000;pending.store(0);result.store(0);
+        g_captureOverlayToggleKey.store(false,std::memory_order_release);
+    }
+    if(binding.button){
+        ImGui::SameLine();
+        if(ImGui::SmallButton("X")){
+            captureAction=-1;bindings[action]={};++revision;result.store(Save()?4:5);
+        }
+        if(ImGui::IsItemHovered())ImGui::SetTooltip("Remove this controller binding");
+    }
+    for(unsigned other=0;other<ActionCount;++other)if(other!=action && binding.button &&
+        binding.button==bindings[other].button && binding.chord==bindings[other].chord &&
+        (!binding.chord || binding.modifier==bindings[other].modifier)){
+        ImGui::TextWrapped("Conflict with %s",names[other]);break;
+    }
+    ImGui::PopID();
+}
+
+void DrawControllerStatus() {
+    using namespace experimental;
+    std::lock_guard<std::mutex> lock(settingsMutex);
+    ImGui::TextUnformatted(connected.load()?"Controller connected":"Controller not detected (XInput)");
+    ImGui::TextWrapped("Click a controller binding, then press and release a button. For a combination, hold one button and press another. Assigned bindings are enabled and saved automatically.");
+    if(captureAction>=0){
+        ImGui::Text("Assigning: %s",names[captureAction]);
+        ImGui::SameLine();
+        if(ImGui::SmallButton("Cancel")){captureAction=-1;result.store(7);}
+    }
+    const int message=result.load();
+    if(message==4 || message==6)ImGui::TextDisabled("Controller settings saved.");
+    if(message==5)ImGui::TextWrapped("Could not save controller settings.");
+    if(message==7)ImGui::TextDisabled("Assignment cancelled; previous binding kept.");
+}
+
+void DrawAdvancedControllerSettings() {
+    using namespace experimental;
+    if(!ImGui::TreeNode("Advanced controller settings"))return;
+    std::lock_guard<std::mutex> lock(settingsMutex);
+    bool changed=ImGui::Checkbox("Enable controller bindings",&enabled);
+    changed=ImGui::Checkbox("Detect controller automatically",&automatic)||changed;
+    if(!automatic)changed=ImGui::SliderInt("Controller index",&controller,0,3)||changed;
+    if(detected.load()>=0)ImGui::Text("Connected controller slot: %d",detected.load());
+    ImGui::TextWrapped("Mapped buttons can also activate their normal game actions. Gameplay bindings run with this menu closed.");
+    for(unsigned i=0;i<ActionCount;++i){
+        ImGui::PushID(static_cast<int>(i));
+        if(ImGui::TreeNode(names[i])){
+            changed=ImGui::Checkbox("Combination",&bindings[i].chord)||changed;
+            auto choose=[&](const char* label,std::uint32_t& value){
+                int selected=0;
+                for(int n=0;n<17;++n)if(buttonMasks[n]==value)selected=n;
+                if(ImGui::Combo(label,&selected,buttonNames,17)){value=buttonMasks[selected];return true;}
+                return false;
+            };
+            changed=choose("Action button",bindings[i].button)||changed;
+            if(bindings[i].chord)changed=choose("Hold modifier",bindings[i].modifier)||changed;
+            if(bindings[i].chord && bindings[i].button==bindings[i].modifier)
+                ImGui::TextWrapped("Choose different action and modifier buttons.");
+            ImGui::TreePop();
+        }
+        ImGui::PopID();
+    }
+    if(changed)++revision;
+    if(ImGui::Button("Save controller settings"))result.store(Save()?4:5);
+    ImGui::TreePop();
+}
+
 void DrawExperimentalTab() {
     using namespace experimental;
     ImGui::TextWrapped("NATIVE WEAPON LAB - TEST ONLY. One request per click. No automatic retry. Close this menu to observe the result; published is not proof of a recoverable weapon.");
@@ -2165,184 +2248,53 @@ void DrawExperimentalTab() {
     }
     if(ImGui::Button("Spawn one weapon on ground"))worldlab::Queue(false,GetTickCount64());
     ImGui::SameLine();if(ImGui::Button("Drop equipped weapon once"))worldlab::Queue(true,GetTickCount64());
-    const int message=result.load();
-    if(message==4)ImGui::TextUnformatted("Controller settings saved.");
-    if(message==5)ImGui::TextUnformatted("Controller settings could not be saved.");
-    if(message==6)ImGui::TextUnformatted("Binding assigned and controller enabled. Settings saved.");
-    if(message==7)ImGui::TextUnformatted("Assignment cancelled; previous binding kept.");
-    ImGui::Separator();
-    ImGui::TextUnformatted(connected.load()?"XInput controller connected":"No XInput controller detected");
-    ImGui::TextWrapped("Game controls are not intercepted. A mapped button may still activate its normal game action.");
-    std::lock_guard<std::mutex> lock(settingsMutex);
-    bool changed=ImGui::Checkbox("Enable controller bindings",&enabled);
-    changed=ImGui::Checkbox("Detect controller automatically",&automatic)||changed;
-    if(!automatic)changed=ImGui::SliderInt("Controller index",&controller,0,3)||changed;
-    if(detected.load()>=0)ImGui::Text("Connected controller slot: %d",detected.load());
-    ImGui::TextWrapped("Click Assign, release all buttons, then press and release one button. For a combination, hold one button and press another. Assignments are saved automatically and enable controller bindings.");
-    if(captureAction>=0){
-        ImGui::Text("Waiting for: %s (15 seconds)",names[captureAction]);
-        if(ImGui::Button("Cancel assignment")){captureAction=-1;result.store(7);}
+    ImGui::SeparatorText("Experimental shortcuts");
+    if(ImGui::BeginTable("experimental_bindings",2,ImGuiTableFlags_RowBg|ImGuiTableFlags_SizingStretchProp)){
+        ImGui::TableSetupColumn("Action");ImGui::TableSetupColumn("Controller");ImGui::TableHeadersRow();
+        for(unsigned action : {experimental::Ground,experimental::Drop}){
+            ImGui::TableNextRow();ImGui::TableNextColumn();ImGui::TextWrapped("%s",experimental::names[action]);
+            ImGui::TableNextColumn();DrawControllerBinding(action);
+        }
+        ImGui::EndTable();
     }
-    for(unsigned i=0;i<ActionCount;++i){
-        ImGui::PushID(static_cast<int>(i));ImGui::Separator();ImGui::TextUnformatted(names[i]);
-        auto label=[](std::uint32_t mask){
-            for(int n=0;n<17;++n)if(buttonMasks[n]==mask)return buttonNames[n];
-            return "Unknown button";
-        };
-        if(bindings[i].chord)ImGui::Text("%s + %s",label(bindings[i].modifier),label(bindings[i].button));
-        else ImGui::TextUnformatted(label(bindings[i].button));
-        if(ImGui::Button("Assign")){
-            captureAction=static_cast<int>(i);capture={};
-            captureDeadline=GetTickCount64()+15000;pending.store(0);result.store(0);
-        }
-        ImGui::SameLine();
-        if(ImGui::Button("Clear")){
-            captureAction=-1;bindings[i]={};++revision;
-            result.store(Save()?4:5);
-        }
-        if(ImGui::TreeNode("Advanced assignment")){
-        changed=ImGui::Checkbox("Combination",&bindings[i].chord)||changed;
-        auto choose=[&](const char* label,std::uint32_t& value){
-            int selected=0;
-            for(int n=0;n<17;++n)if(buttonMasks[n]==value)selected=n;
-            if(ImGui::Combo(label,&selected,buttonNames,17)){value=buttonMasks[selected];return true;}
-            return false;
-        };
-        changed=choose("Action button",bindings[i].button)||changed;
-        if(bindings[i].chord)changed=choose("Hold modifier",bindings[i].modifier)||changed;
-        if(bindings[i].chord && bindings[i].button && bindings[i].button==bindings[i].modifier)
-            ImGui::TextUnformatted("Choose different action and modifier buttons.");
-        ImGui::TreePop();
-        }
-        for(unsigned j=0;j<i;++j)if(bindings[i].button && bindings[i].button==bindings[j].button &&
-            bindings[i].chord==bindings[j].chord && (!bindings[i].chord || bindings[i].modifier==bindings[j].modifier))
-                ImGui::TextUnformatted("Duplicate assignment: neither action will run.");
-        ImGui::PopID();
-    }
-    if(changed)++revision;
-    if(ImGui::Button("Save controller settings"))result.store(Save()?4:5);
 }
 
 void DrawHotkeysTab() {
-    ImGui::TextUnformatted(
-        "Overlay");
-
-    ImGui::SameLine();
-
-    ImGui::TextDisabled(
-        "Menu toggle key");
-
-    ImGui::SetNextItemWidth(
-        190.0f);
-
-    if (g_captureOverlayToggleKey.load(
-            std::memory_order_acquire)) {
-
-        if (ImGui::Button(
-                "Press a key...##overlay_toggle",
-                ImVec2(
-                    190.0f,
-                    32.0f))) {
-
-            g_captureOverlayToggleKey.store(
-                false,
-                std::memory_order_release);
-        }
-
-        CaptureOverlayToggleKey();
-
-        ImGui::SameLine();
-
-        ImGui::TextDisabled(
-            "Esc cancels");
-
-    } else {
-
-        const std::string label =
-            g_overlayToggleKeyName +
-            "##overlay_toggle";
-
-        if (ImGui::Button(
-                label.c_str(),
-                ImVec2(
-                    190.0f,
-                    32.0f))) {
-
-            g_captureOverlayToggleKey.store(
-                true,
-                std::memory_order_release);
-
-            g_spawnMessage =
-                "Press a key for Overlay Toggle";
-        }
-
-        ImGui::SameLine();
-
-        ImGui::TextDisabled(
-            "Click, then press a new key");
-    }
-
+    DrawControllerStatus();
     ImGui::Spacing();
-    ImGui::Separator();
-    ImGui::Spacing();
-
-    const char* keys[] = {
-        "F1", "F2", "F3", "F4",
-        "F5", "F6", "F7", "F8",
-        "F9", "F10", "F11", "F12"
-    };
-
-    const char* actions[] = {
-        "License To Kill",
-        "Manual Ammo",
-        "Manual Loadout",
-        "Q-Pistol Swap",
-        "Weapon 1",
-        "Weapon 2",
-        "Weapon 3",
-        "Weapon 4",
-        "Weapon 5",
-        "Weapon 6",
-        "Weapon 7",
-        "Weapon 8"
-    };
-
-    if (ImGui::BeginTable(
-            "hotkeys",
-            2,
-            ImGuiTableFlags_RowBg |
-            ImGuiTableFlags_Borders |
-            ImGuiTableFlags_SizingStretchProp)) {
-
-        ImGui::TableSetupColumn(
-            "Key",
-            ImGuiTableColumnFlags_WidthFixed,
-            80.0f);
-
-        ImGui::TableSetupColumn(
-            "Action",
-            ImGuiTableColumnFlags_WidthStretch);
-
+    const unsigned actions[]={experimental::Menu,experimental::License,experimental::Ammo,experimental::Loadout,
+        experimental::Swap,experimental::Weapon1,experimental::Weapon2,experimental::Weapon3,experimental::Weapon4,
+        experimental::Weapon5,experimental::Weapon6,experimental::Weapon7,experimental::Weapon8};
+    if(ImGui::BeginTable("hotkeys",3,ImGuiTableFlags_RowBg|ImGuiTableFlags_BordersInnerH|ImGuiTableFlags_SizingStretchProp)){
+        ImGui::TableSetupColumn("Action",ImGuiTableColumnFlags_WidthStretch,1.f);
+        ImGui::TableSetupColumn("Keyboard",ImGuiTableColumnFlags_WidthFixed,100.f);
+        ImGui::TableSetupColumn("Controller",ImGuiTableColumnFlags_WidthStretch,1.8f);
         ImGui::TableHeadersRow();
-
-        for (int i = 0;
-             i < 12;
-             ++i) {
-
-            ImGui::TableNextRow();
+        for(unsigned row=0;row<13;++row){
+            const unsigned action=actions[row];
+            ImGui::TableNextRow();ImGui::TableNextColumn();ImGui::TextWrapped("%s",experimental::names[action]);
             ImGui::TableNextColumn();
-
-            ImGui::TextUnformatted(
-                keys[i]);
-
-            ImGui::TableNextColumn();
-
-            ImGui::TextUnformatted(
-                actions[i]);
+            if(row==0){
+                const bool capturing=g_captureOverlayToggleKey.load(std::memory_order_acquire);
+                const std::string label=(capturing?std::string("Press key..."):g_overlayToggleKeyName)+"##overlay_toggle";
+                if(ImGui::Button(label.c_str(),ImVec2(-1,0))){
+                    const bool next=!capturing;
+                    g_captureOverlayToggleKey.store(next,std::memory_order_release);
+                    if(next){
+                        std::lock_guard<std::mutex> lock(experimental::settingsMutex);
+                        experimental::captureAction=-1;
+                        g_spawnMessage="Press a key for Overlay Toggle";
+                    }
+                }
+                if(capturing)CaptureOverlayToggleKey();
+                if(ImGui::IsItemHovered())ImGui::SetTooltip("Click to change the menu key. Esc cancels.");
+            }else ImGui::Text("F%u",row);
+            ImGui::TableNextColumn();DrawControllerBinding(action);
         }
-
         ImGui::EndTable();
     }
+    ImGui::Spacing();
+    DrawAdvancedControllerSettings();
 }
 
 void DrawUpdatesTab() {

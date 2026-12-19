@@ -2,10 +2,8 @@
 from pathlib import Path
 import subprocess
 
-BASE = '13786071470b1b762757e077fe9cd052e5a6c43a'
-allowed = {'src/Updates.h', 'src/ExperimentalControls.h',
-           'src/runtime/ControllerBindings.h', 'src/OverlayA19.cpp',
-           'tests/ControllerBindingsTests.cpp', 'tests/MenuSmoke.cpp'}
+BASE = '955f0ae8f857ba419c5b9af3253876800a66f12f'
+allowed = {'src/Updates.h', 'src/OverlayA19.cpp', 'tests/MenuSmoke.cpp'}
 paths = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', BASE,
                                  'src', 'config', 'updater', 'tests'], text=True).splitlines()
 def old(path):
@@ -15,13 +13,18 @@ def current(path):
 for path in paths:
     if path not in allowed:
         assert current(path) == old(path), path
-assert current('src/Updates.h') == old('src/Updates.h').replace('Build = 54', 'Build = 55').replace('"v0.9.10"', '"v0.9.11-beta.1"')
+assert current('src/Updates.h') == old('src/Updates.h').replace('Build = 55', 'Build = 56').replace('"v0.9.11-beta.1"', '"v0.9.11-beta.2"')
 # Keep the accepted action-dispatch edge state machine byte-equivalent.
 assert current('src/runtime/ControllerBindings.h').split('struct ControllerEdges', 1)[1] == old('src/runtime/ControllerBindings.h').split('struct ControllerEdges', 1)[1]
 # Overlay changes belong exclusively to the experimental controls panel.
 def outside_panel(text):
-    start = text.index('void DrawExperimentalTab()')
-    end = text.index('void DrawHotkeysTab()', start)
+    start = text.index('const char* ControllerButtonLabel(') if 'const char* ControllerButtonLabel(' in text else text.index('void DrawExperimentalTab()')
+    end = text.index('void DrawUpdatesTab()', start)
     return text[:start] + text[end:]
 assert outside_panel(current('src/OverlayA19.cpp')) == outside_panel(old('src/OverlayA19.cpp'))
-print('Controller capture scope PASS: native/gameplay/AUTO/keyboard/menu renderer/updater/default INI preserved; only experimental input controls and tests changed.')
+def lab_body(text):
+    start = text.index('void DrawExperimentalTab()')
+    end = text.index('worldlab::Queue(true,GetTickCount64());', start) + len('worldlab::Queue(true,GetTickCount64());')
+    return text[start:end]
+assert lab_body(current('src/OverlayA19.cpp')) == lab_body(old('src/OverlayA19.cpp'))
+print('Unified controls scope PASS: input capture/polling, native/gameplay/AUTO/keyboard/menu renderer/updater/default INI preserved; only controls presentation, metadata and menu tests changed.')
